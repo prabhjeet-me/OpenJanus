@@ -85,7 +85,7 @@ services:
 
   # Single sign-on for the admin UI: users sso.admin / sso.admin (role openjanus-admin)
   # and sso.user / sso.user (no role: refused). Imports docker/keycloak/realm.json
-  # on start (same layout as Vanguard). Console: http://localhost:8380 (admin / admin).
+  # on start. Console: http://localhost:8380 (admin / admin).
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
     command: start-dev --import-realm
