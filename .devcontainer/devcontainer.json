@@ -5,20 +5,46 @@
   // Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
   "image": "mcr.microsoft.com/devcontainers/base:noble",
 
+  "runArgs": ["--name=openjanus-dev"],
+
+  // Same path as on the host: the lab's bind mounts are resolved by the host's
+  // Docker (docker-outside-of-docker), and Claude Code finds the same project folder
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
+  "workspaceFolder": "${localWorkspaceFolder}",
+
+  // Claude Code: sessions + memory shared with the host (same workspace path,
+  // so the same project folder); login/settings kept in a volume per container
+  "mounts": [
+    "source=claude-code-config,target=/home/vscode/.claude,type=volume",
+    "source=${localEnv:HOME}/.claude/projects,target=/home/vscode/.claude/projects,type=bind",
+    // /rewind checkpoints and user skills, also shared with the host
+    "source=${localEnv:HOME}/.claude/file-history,target=/home/vscode/.claude/file-history,type=bind",
+    "source=${localEnv:HOME}/.claude/skills,target=/home/vscode/.claude/skills,type=bind",
+
+    // Dependencies and build cache live in Docker volumes, not the shared Mac
+    // folder: far fewer files cross the file share (fewer stale-share crashes),
+    // installs are faster, and the Mac keeps its own macOS node_modules, so no
+    // reinstall is needed when switching. The pnpm store sits inside the root
+    // node_modules volume (see postCreateCommand.sh) so pnpm can hard-link.
+    "source=openjanus-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume",
+    "source=openjanus-backend-node-modules,target=${containerWorkspaceFolder}/apps/backend/node_modules,type=volume",
+    "source=openjanus-frontend-node-modules,target=${containerWorkspaceFolder}/apps/frontend/node_modules,type=volume",
+    "source=openjanus-angular-cache,target=${containerWorkspaceFolder}/apps/frontend/.angular/cache,type=volume",
+    "source=openjanus-pages-node-modules,target=${containerWorkspaceFolder}/apps/pages/node_modules,type=volume",
+    "source=openjanus-pages-angular-cache,target=${containerWorkspaceFolder}/apps/pages/.angular/cache,type=volume"
+  ],
+
   // Features to add to the dev container. More info: https://containers.dev/features.
   "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // Node 24 with pnpm (the feature installs pnpm)
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": 24
+    },
+    // pnpm lab:up / pnpm build use the host's Docker
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
-    "ghcr.io/devcontainers/features/node:1": {}
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-
-  // Use 'forwardPorts' to make a list of ports inside the container available locally.
-  // "forwardPorts": [],
-
-  // Use 'postCreateCommand' to run commands after the container is created.
-  "postCreateCommand": "npm i",
-
-  "postStartCommand": "echo \"\n\\033[01;32m ✅ Devcontainer successfully started! \n\"",
 
   // Configure tool-specific properties.
   "customizations": {
@@ -32,8 +58,13 @@
         "DavidAnson.vscode-markdownlint",
         "pkief.material-icon-theme",
         "hediet.vscode-drawio",
-        "ginfuru.better-nunjucks",
-        "github.vscode-github-actions"
+        "github.vscode-github-actions",
+        "angular.ng-template",
+        "imgildev.vscode-nestjs-pack",
+        "bradlc.vscode-tailwindcss",
+        "timonwong.shellcheck",
+        "usernamehw.errorlens",
+        "anthropic.claude-code"
       ],
       "settings": {
         "editor.formatOnSave": true,
@@ -51,10 +82,21 @@
   },
 
   "containerEnv": {
-    "DEV_SERVER_PORT": "8961",
     "LOG_FILE_PATH": "./logs"
   },
-  "forwardPorts": [8961]
+
+  "forwardPorts": [
+    8961, // error pages (pnpm serve)
+    4300, // admin UI (pnpm dev)
+    8090 // admin API (pnpm dev)
+  ],
+
+  "initializeCommand": ".devcontainer/scripts/initializeCommand.sh",
+  // New Docker volumes are created owned by root; the Claude Code extension and
+  // pnpm (user vscode) must own their mount points. Runs before extensions start.
+  "onCreateCommand": "sudo chown vscode:vscode /home/vscode/.claude node_modules apps/backend/node_modules apps/frontend/node_modules apps/frontend/.angular/cache apps/pages/node_modules apps/pages/.angular/cache",
+  "postCreateCommand": ".devcontainer/scripts/postCreateCommand.sh",
+  "postStartCommand": ".devcontainer/scripts/postStartCommand.sh"
 
   // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
   // "remoteUser": "root"

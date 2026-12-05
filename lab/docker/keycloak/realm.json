@@ -1,0 +1,57 @@
+{
+  "realm": "development",
+  "displayName": "OpenJanus lab",
+  "enabled": true,
+  "sslRequired": "none",
+  "roles": {
+    "realm": [
+      {
+        "name": "openjanus-admin",
+        "description": "May manage OpenJanus (ADMIN_OIDC_ROLE in the lab)"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "openjanus",
+      "name": "OpenJanus admin UI",
+      "description": "Single sign-on for the lab's admin UI (ADMIN_OIDC_CLIENT_ID)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "openjanus-lab-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["https://admin.example.test/api/auth/oidc/callback"],
+      "webOrigins": ["https://admin.example.test"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://admin.example.test/*"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "sso.admin",
+      "firstName": "SSO",
+      "lastName": "Admin",
+      "email": "sso.admin@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "sso.admin", "temporary": false }],
+      "realmRoles": ["openjanus-admin"]
+    },
+    {
+      "username": "sso.user",
+      "firstName": "SSO",
+      "lastName": "User",
+      "email": "sso.user@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "sso.user", "temporary": false }]
+    }
+  ]
+}

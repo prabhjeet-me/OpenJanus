@@ -3,3 +3,13 @@ node_modules/
 container/html
 logs/
 output/
+dist/
+.angular/
+*.tsbuildinfo
+
+# Data written by a running container: certificates, WireGuard keys, state.
+# Never commit these (private keys).
+/volumes/
+/configs/
+lab/volumes/
+.env

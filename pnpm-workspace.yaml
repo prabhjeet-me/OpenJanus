@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+allowBuilds:
+  "@parcel/watcher": true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+  nx: true
+  # Download telemetry pulled in by @nestjs/swagger; not needed to run
+  "@scarf/scarf": false
+minimumReleaseAgeExclude:
+  - "@hyperultima/ui@0.1.1"

@@ -1,0 +1,66 @@
+<app-page-header title="System" description="What this container runs, and the nginx configuration it is using right now." />
+
+@if (update(); as u) {
+  @if (u.available) {
+    <section hlmCard class="animate-page mb-6 border-amber-500/40">
+      <div hlmCardHeader>
+        <h3 hlmCardTitle>OpenJanus {{ u.latest }} is available</h3>
+        <p hlmCardDescription>
+          You run {{ u.current }}. Pull <code>prabhjeetme/openjanus:{{ u.latest }}-alpine</code> and recreate the container; settings, sites and keys are kept in its
+          volumes.
+        </p>
+      </div>
+    </section>
+  }
+}
+
+<div class="animate-page grid gap-6 lg:grid-cols-2">
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h3 hlmCardTitle>Versions</h3>
+      @if (update(); as u) {
+        <p hlmCardDescription>
+          @if (!u.enabled) {
+            Update check off (ADMIN_UPDATE_CHECK=false).
+          } @else if (u.error) {
+            {{ u.error }}.
+          } @else if (!u.available) {
+            Up to date{{ u.latest ? ' (latest ' + u.latest + ')' : '' }}, checked {{ u.checked_at | date: 'short' }}.
+          }
+        </p>
+      }
+    </div>
+    @if (versions(); as v) {
+      <dl hlmCardContent class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+        @for (c of components; track c[0]) {
+          <dt class="text-muted-foreground">{{ c[1] }}</dt>
+          <dd class="font-mono text-xs leading-5">{{ v[c[0]] || '–' }}</dd>
+        }
+      </dl>
+    }
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h3 hlmCardTitle>nginx configuration</h3>
+      <p hlmCardDescription>Built-in servers, settings, your files, sites and raw files, as nginx loads them.</p>
+    </div>
+    <div hlmCardContent class="grid gap-4">
+      <div class="flex flex-wrap gap-2">
+        <button hlmBtn variant="outline" (click)="runTest()" [disabled]="busy()">Test (nginx -t)</button>
+        <button hlmBtn variant="outline" (click)="showConfig()"><ng-icon name="lucideFileCode" /> View all (nginx -T)</button>
+      </div>
+      @if (test(); as t) {
+        <div class="grid gap-2" role="status">
+          <p class="flex items-center gap-2 text-sm font-medium" [class.text-destructive]="!t.ok">
+            <ng-icon [name]="t.ok ? 'lucideCircleCheck' : 'lucideCircleX'" /> {{ t.ok ? 'Configuration is valid' : 'Configuration has errors' }}
+          </p>
+          <pre class="bg-muted overflow-auto rounded-md p-3 font-mono text-xs">{{ t.output }}</pre>
+        </div>
+      }
+      <p class="text-muted-foreground text-xs">
+        Versions come from the image build (dependencies.json in the repository). To change one, build a new image; see the README.
+      </p>
+    </div>
+  </section>
+</div>

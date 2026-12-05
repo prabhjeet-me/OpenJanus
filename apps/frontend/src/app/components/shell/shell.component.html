@@ -1,0 +1,71 @@
+<div hlmSidebarWrapper>
+  <hlm-sidebar>
+    <hlm-sidebar-header>
+      <div class="flex items-center gap-2 px-2 pt-2">
+        <img src="favicon.svg" alt="" class="size-7" />
+        <span class="font-semibold tracking-tight">OpenJanus</span>
+      </div>
+    </hlm-sidebar-header>
+
+    <hlm-sidebar-content>
+      <ng-template #nav let-items>
+        <ul hlmSidebarMenu>
+          @for (item of items; track item.url) {
+            <li hlmSidebarMenuItem>
+              <a
+                hlmSidebarMenuButton
+                [routerLink]="item.url"
+                routerLinkActive
+                [routerLinkActiveOptions]="{ exact: !!item.exact }"
+                #rla="routerLinkActive"
+                [isActive]="rla.isActive"
+              >
+                <ng-icon [name]="item.icon" />
+                <span>{{ item.title }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </ng-template>
+
+      <div hlmSidebarGroup>
+        <div hlmSidebarGroupLabel>Manage</div>
+        <div hlmSidebarGroupContent>
+          <ng-container *ngTemplateOutlet="nav; context: { $implicit: manage }" />
+        </div>
+      </div>
+      <div hlmSidebarGroup>
+        <div hlmSidebarGroupLabel>System</div>
+        <div hlmSidebarGroupContent>
+          <ng-container *ngTemplateOutlet="nav; context: { $implicit: system }" />
+        </div>
+      </div>
+    </hlm-sidebar-content>
+
+    <hlm-sidebar-footer>
+      <div class="flex items-center justify-between gap-2 px-2 pb-2">
+        <div class="min-w-0">
+          <p class="truncate text-sm font-medium">{{ auth.me()?.name }}</p>
+          <p class="text-muted-foreground truncate text-xs">{{ auth.me()?.kind === 'oidc' ? 'Single sign-on' : 'Local account' }}</p>
+        </div>
+        <div class="flex">
+          <button hlmBtn variant="ghost" size="icon" (click)="toggleTheme()" [attr.aria-label]="dark() ? 'Light theme' : 'Dark theme'">
+            <ng-icon [name]="dark() ? 'lucideSun' : 'lucideMoon'" />
+          </button>
+          <button hlmBtn variant="ghost" size="icon" (click)="auth.logout()" aria-label="Sign out">
+            <ng-icon name="lucideLogOut" />
+          </button>
+        </div>
+      </div>
+    </hlm-sidebar-footer>
+  </hlm-sidebar>
+
+  <main hlmSidebarInset>
+    <header class="bg-background/80 sticky top-0 z-10 flex h-12 items-center border-b px-4 backdrop-blur">
+      <button hlmSidebarTrigger><span class="sr-only">Toggle sidebar</span></button>
+    </header>
+    <div class="page-view mx-auto w-full max-w-6xl p-4 md:p-6">
+      <router-outlet />
+    </div>
+  </main>
+</div>

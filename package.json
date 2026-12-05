@@ -2,34 +2,38 @@
   "name": "openjanus",
   "version": "1.1.0",
   "description": "An open-source, containerized infrastructure stack combining OpenResty, automatic SSL, and a built-in WireGuard VPN to securely expose public and private endpoints with minimal configuration and operational overhead.",
-  "main": "server.js",
   "type": "module",
   "private": true,
-  "directories": {
-    "doc": "docs"
-  },
+  "license": "Apache-2.0",
+  "author": "Prabhjeet Singh",
+  "packageManager": "pnpm@12.21.0",
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
-    "tailwind:watch": "npx @tailwindcss/cli -m -i ./pages/tailwindcss/input.css -o ./container/html/_assets/css/index.css --watch",
-    "eleventy:watch": "eleventy --serve",
-    "prettier:watch": "onchange \"container/html**/*.html\" -- prettier --write --ignore-unknown {{changed}}",
-    "serve": "concurrently \"npm:eleventy:watch\" \"npm:tailwind:watch\" \"npm:prettier:watch\"",
-    "serveStatic": "npm run build:pages && node server.js",
-    "build:pages": "eleventy && npx @tailwindcss/cli -m -i ./pages/tailwindcss/input.css -o ./container/html/_assets/css/index.css && prettier --write --ignore-unknown container/html/**/*.html",
+    "preinstall": "npx only-allow pnpm",
+    "serve": "pnpm --filter pages start",
+    "build:pages": "pnpm --filter pages build",
+    "build:admin": "pnpm --filter frontend build && pnpm --filter backend build",
     "build": "./scripts/build.sh",
-    "export": "./scripts/export.sh"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@tailwindcss/cli": "^4.1.16",
-    "tailwindcss": "^4.1.16"
+    "export": "./scripts/export.sh",
+    "dev": "pnpm --parallel --filter backend --filter frontend start",
+    "dev:backend": "pnpm --filter backend start",
+    "dev:frontend": "pnpm --filter frontend start",
+    "lint": "pnpm lint:backend && pnpm lint:frontend && pnpm lint:pages && pnpm lint:shell",
+    "lint:backend": "pnpm --filter backend lint",
+    "lint:frontend": "pnpm --filter frontend lint",
+    "lint:pages": "pnpm --filter pages lint",
+    "lint:shell": "./scripts/shellcheck.sh",
+    "test": "pnpm --filter backend test",
+    "lab:up": "./lab/lab.sh up",
+    "lab:test": "./lab/test.sh",
+    "lab:down": "./lab/lab.sh down",
+    "lab:reset": "./lab/lab.sh reset",
+    "backend": "pnpm --filter backend",
+    "frontend": "pnpm --filter frontend"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.1.2",
-    "concurrently": "^9.2.1",
-    "express": "^5.1.0",
-    "onchange": "^7.1.0",
     "prettier": "^3.6.2"
   }
 }

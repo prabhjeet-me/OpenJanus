@@ -1,0 +1,120 @@
+# Local test lab: OpenJanus built from this repo, a local Let's Encrypt (Pebble),
+# a sample app, a VPN client and Keycloak (admin UI single sign-on). No server,
+# domain or internet exposure needed.
+#
+#   pnpm lab:up      build + start      pnpm lab:test   run the checks
+#   pnpm lab:down    stop               pnpm lab:reset  stop and delete all lab data
+#
+# Domains (*.example.test) only exist here: use `curl --resolve` or /etc/hosts
+# (127.0.0.1 app.example.test admin.example.test ...), ports 8880 (HTTP) and 8843 (HTTPS).
+name: openjanus-lab
+
+services:
+  # Local ACME CA. VA_ALWAYS_VALID accepts every challenge (no public DNS needed);
+  # certificates are signed by a throwaway root, so browsers warn (curl -k).
+  pebble:
+    image: ghcr.io/letsencrypt/pebble:latest
+    environment:
+      PEBBLE_VA_ALWAYS_VALID: "1"
+      PEBBLE_WFE_NONCEREJECT: "0"
+
+  openjanus:
+    build:
+      context: ..
+      args:
+        OPENJANUS_VERSION: lab
+        # Same versions as the release image: dependencies.json, exported by lab.sh
+        NODE_VERSION: ${NODE_VERSION:-}
+        OPENRESTY_VERSION: ${OPENRESTY_VERSION:-}
+        CERTBOT_VERSION: ${CERTBOT_VERSION:-}
+        WIREGUARD_VERSION: ${WIREGUARD_VERSION:-}
+    image: openjanus:lab
+    container_name: openjanus-lab
+    cap_add:
+      - NET_ADMIN
+    # VPN_ROUTES (networks reached through the VPN) needs forwarding
+    sysctls:
+      - net.ipv4.ip_forward=1
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      CB_EMAIL: lab@example.test
+      CB_DOMAINS: app.example.test private.example.test
+      CB_SERVER: https://pebble:14000/dir
+      VPN_ENDPOINT: openjanus-lab
+      WG_PEERS: laptop:10.13.13.2
+      ADMIN_UI: "true"
+      ADMIN_DOMAIN: admin.example.test
+      # Raw nginx files from the admin UI (lab only: nginx runs them as root)
+      ADMIN_RAW_CONFIG: "true"
+      # Single sign-on with the lab's Keycloak (docker/keycloak/realm.json)
+      ADMIN_OIDC_ISSUER: http://keycloak.lab.test:8080/realms/development
+      ADMIN_OIDC_CLIENT_ID: openjanus
+      ADMIN_OIDC_CLIENT_SECRET: openjanus-lab-secret
+      ADMIN_OIDC_ROLE: openjanus-admin
+      ADMIN_OIDC_NAME: Lab Keycloak
+    ports:
+      - "8880:80"
+      - "8843:443"
+      - "5001:5001" # stream example (configs/stream/httpbin.conf)
+      - "51820:51820/udp" # a phone on your Wi-Fi: VPN_ENDPOINT=<your Mac's IP>
+    volumes:
+      - ./configs/conf:/etc/openjanus/conf:ro
+      - ./configs/stream:/etc/openjanus/stream:ro
+      # Pebble's API uses a self-signed certificate
+      - ./configs/cli.ini:/etc/letsencrypt/cli.ini:ro
+      - ./volumes/letsencrypt:/etc/letsencrypt
+      - ./volumes/ssl:/etc/openjanus/ssl
+      - ./volumes/var:/var/lib/openjanus
+      - ./volumes/wireguard:/etc/wireguard
+      # Static sites (site type "static"; the lab test uses the folder demo)
+      - ./www:/srv/www:ro
+      # Engine from this working copy: edit, then `docker restart openjanus-lab`
+      # (no image rebuild). The admin UI needs a rebuild: pnpm lab:up
+      - ../container/entrypoint.sh:/usr/local/openjanus/entrypoint.sh:ro
+      - ../container/bin/openjanus:/usr/local/bin/openjanus:ro
+      - ../container/lib:/usr/local/openjanus/lib:ro
+      - ../container/conf/presets:/usr/local/openjanus/presets:ro
+      - ../container/conf/builtin:/usr/local/openjanus/builtin:ro
+      - ../container/templates:/usr/local/openjanus/templates:ro
+      - ../container/conf/nginx.conf:/usr/local/openresty/nginx/conf/nginx.conf:ro
+    depends_on:
+      - pebble
+      - httpbin
+      - keycloak
+
+  # Single sign-on for the admin UI: users sso.admin / sso.admin (role openjanus-admin)
+  # and sso.user / sso.user (no role: refused). Imports docker/keycloak/realm.json
+  # on start (same layout as Vanguard). Console: http://localhost:8380 (admin / admin).
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8380:8080"
+    volumes:
+      - ./docker/keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+    networks:
+      default:
+        # A dotted name: VPN clients resolve through the VPN DNS, which never
+        # forwards single-label names. Browser and admin API use the same issuer URL.
+        aliases:
+          - keycloak.lab.test
+
+  # Sample app: redirects, status codes, headers, websockets
+  httpbin:
+    image: ghcr.io/mccutchen/go-httpbin:latest
+
+  # A VPN peer (WG_PEERS laptop) using the VPN DNS, like a phone would
+  vpn-client:
+    image: alpine:3.22
+    cap_add:
+      - NET_ADMIN
+    command: ["sh", "/lab/vpn-client.sh"]
+    volumes:
+      - ./vpn-client.sh:/lab/vpn-client.sh:ro
+      - ./volumes/wireguard/peers:/peers:ro
+    depends_on:
+      - openjanus

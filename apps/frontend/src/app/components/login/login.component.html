@@ -1,0 +1,79 @@
+<hlm-card class="animate-page w-full max-w-sm">
+  <hlm-card-header>
+    <div class="mb-(--card-spacing) flex items-center gap-2">
+      <img src="favicon.svg" alt="" class="size-8" />
+      <span class="text-lg font-semibold tracking-tight">OpenJanus</span>
+    </div>
+    @if (config()?.setup_required) {
+      <h3 hlmCardTitle>Create the first admin</h3>
+      <p hlmCardDescription>
+        Paste the one-time setup token from the container log (<code>docker logs openjanus</code>), or get a new one with
+        <code>docker exec openjanus openjanus admin setup-token</code>.
+      </p>
+    } @else {
+      <h3 hlmCardTitle>Sign in</h3>
+      <p hlmCardDescription>Manage sites, certificates and VPN peers.</p>
+    }
+  </hlm-card-header>
+
+  <div class="grid gap-4 px-(--card-spacing)">
+    @if (error()) {
+      <p class="border-destructive/40 bg-destructive/10 text-destructive rounded-md border p-3 text-sm" role="alert">{{ error() }}</p>
+    }
+
+    @if (config()?.setup_required) {
+      <form [formGroup]="setupForm" (ngSubmit)="setup()" class="grid gap-4">
+        <hlm-field>
+          <label hlmFieldLabel for="setup-token">Setup token</label>
+          <input hlmInput id="setup-token" formControlName="token" autocomplete="off" />
+        </hlm-field>
+        <hlm-field>
+          <label hlmFieldLabel for="setup-username">Username</label>
+          <input hlmInput id="setup-username" formControlName="username" autocomplete="username" />
+          <hlm-field-error>3-32 lowercase letters, digits, . _ -</hlm-field-error>
+        </hlm-field>
+        <hlm-field>
+          <label hlmFieldLabel for="setup-password">Password</label>
+          <input hlmInput id="setup-password" type="password" formControlName="password" autocomplete="new-password" />
+          <hlm-field-error>At least 12 characters</hlm-field-error>
+        </hlm-field>
+        <button hlmBtn type="submit" [disabled]="busy()">Create admin and sign in</button>
+      </form>
+    } @else if (config()) {
+      <form [formGroup]="form" (ngSubmit)="login()" class="grid gap-4">
+        @if (step() === 'password') {
+          <hlm-field>
+            <label hlmFieldLabel for="login-username">Username</label>
+            <input hlmInput id="login-username" formControlName="username" autocomplete="username" />
+          </hlm-field>
+          <hlm-field>
+            <label hlmFieldLabel for="login-password">Password</label>
+            <input hlmInput id="login-password" type="password" formControlName="password" autocomplete="current-password" />
+          </hlm-field>
+        } @else {
+          <hlm-field>
+            <label hlmFieldLabel for="login-code">2-step code</label>
+            <input
+              hlmInput
+              id="login-code"
+              formControlName="code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              placeholder="123456"
+            />
+            <hlm-field-error>6 digits from your authenticator app</hlm-field-error>
+          </hlm-field>
+        }
+        <button hlmBtn type="submit" [disabled]="busy()">{{ step() === 'code' ? 'Verify' : 'Sign in' }}</button>
+      </form>
+
+      @if (config()?.oidc?.enabled) {
+        <div class="text-muted-foreground flex items-center gap-3 text-xs">
+          <span class="bg-border h-px flex-1"></span>or<span class="bg-border h-px flex-1"></span>
+        </div>
+        <a hlmBtn variant="outline" [href]="ssoUrl">{{ config()?.oidc?.name }}</a>
+      }
+    }
+  </div>
+</hlm-card>
