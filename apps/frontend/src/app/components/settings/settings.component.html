@@ -1,0 +1,118 @@
+<app-page-header title="Settings" description="Your sign-in and the admins of this server." />
+
+<div class="stagger grid gap-6 lg:grid-cols-2">
+  @if (local()) {
+    <section hlmCard>
+      <div hlmCardHeader>
+        <h3 hlmCardTitle>Password</h3>
+        <p hlmCardDescription>At least 12 characters. Every session of this account ends.</p>
+      </div>
+      <form hlmCardContent [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="grid gap-4">
+        <hlm-field>
+          <label hlmFieldLabel for="pw-current">Current password</label>
+          <input hlmInput id="pw-current" type="password" formControlName="current" autocomplete="current-password" />
+        </hlm-field>
+        <hlm-field>
+          <label hlmFieldLabel for="pw-new">New password</label>
+          <input hlmInput id="pw-new" type="password" formControlName="password" autocomplete="new-password" />
+          <hlm-field-error>At least 12 characters</hlm-field-error>
+        </hlm-field>
+        <button hlmBtn type="submit" class="justify-self-start">Change password</button>
+      </form>
+    </section>
+
+    <section hlmCard>
+      <div hlmCardHeader>
+        <h3 hlmCardTitle class="flex items-center gap-2">
+          2-step sign-in
+          <span hlmBadge [variant]="auth.me()?.totp_enabled ? 'default' : 'secondary'">{{ auth.me()?.totp_enabled ? 'On' : 'Off' }}</span>
+        </h3>
+        <p hlmCardDescription>A 6-digit code from an authenticator app (Google Authenticator, 1Password, Aegis…) at every sign-in.</p>
+      </div>
+      <div hlmCardContent class="grid gap-4">
+        @if (auth.me()?.totp_enabled) {
+          <form [formGroup]="disableForm" (ngSubmit)="disableTotp()" class="grid gap-4">
+            <hlm-field>
+              <label hlmFieldLabel for="totp-off-pw">Password to turn it off</label>
+              <input hlmInput id="totp-off-pw" type="password" formControlName="password" autocomplete="current-password" />
+            </hlm-field>
+            <button hlmBtn variant="outline" type="submit" class="justify-self-start">Turn off</button>
+          </form>
+        } @else if (totp(); as t) {
+          <div class="flex flex-wrap items-start gap-4">
+            @if (totpQr()) {
+              <img [src]="totpQr()" alt="QR code for your authenticator app" class="w-40 rounded-lg bg-white p-2" />
+            }
+            <div class="min-w-0 flex-1 text-sm">
+              <p>Scan the code, or enter this key:</p>
+              <code class="bg-muted mt-2 block rounded p-2 text-xs break-all">{{ t.secret }}</code>
+            </div>
+          </div>
+          <form [formGroup]="codeForm" (ngSubmit)="enableTotp()" class="grid gap-4">
+            <hlm-field>
+              <label hlmFieldLabel for="totp-code">Code from the app</label>
+              <input hlmInput id="totp-code" formControlName="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+              <hlm-field-error>6 digits</hlm-field-error>
+            </hlm-field>
+            <button hlmBtn type="submit" class="justify-self-start">Turn on</button>
+          </form>
+        } @else {
+          <button hlmBtn class="justify-self-start" (click)="startTotp()">Set up</button>
+        }
+      </div>
+    </section>
+  } @else {
+    <section hlmCard class="lg:col-span-2">
+      <div hlmCardHeader>
+        <h3 hlmCardTitle>Signed in with single sign-on</h3>
+        <p hlmCardDescription>Your password and 2-step sign-in are managed by your identity provider.</p>
+      </div>
+    </section>
+  }
+
+  <section hlmCard class="overflow-hidden lg:col-span-2">
+    <div hlmCardHeader>
+      <h3 hlmCardTitle>Admins</h3>
+      <p hlmCardDescription>
+        Local accounts. Forgot a password? <code>docker exec openjanus openjanus admin reset-password USER</code>
+      </p>
+    </div>
+    <div hlmTableContainer>
+      <table hlmTable>
+        <thead hlmTHead>
+          <tr hlmTr><th hlmTh>Username</th><th hlmTh>2-step</th><th hlmTh class="hidden sm:table-cell">Last sign-in</th><th hlmTh class="hidden md:table-cell">Added</th><th hlmTh class="w-16"></th></tr>
+        </thead>
+        <tbody hlmTBody>
+          @for (a of admins(); track a.id) {
+            <tr hlmTr>
+              <td hlmTd class="font-medium">{{ a.username }}@if (a.id === auth.me()?.id) { <span class="text-muted-foreground font-normal"> (you)</span> }</td>
+              <td hlmTd><span hlmBadge [variant]="a.totp_enabled ? 'default' : 'secondary'">{{ a.totp_enabled ? 'On' : 'Off' }}</span></td>
+              <td hlmTd class="hidden sm:table-cell">{{ a.last_login_at | ago }}</td>
+              <td hlmTd class="hidden md:table-cell">{{ a.created_at | date: 'mediumDate' }}</td>
+              <td hlmTd class="text-right">
+                @if (a.id !== auth.me()?.id) {
+                  <button hlmBtn variant="ghost" size="icon-sm" class="text-destructive" [attr.aria-label]="'Remove ' + a.username" (click)="removeAdmin(a)">
+                    <ng-icon name="lucideTrash2" />
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <form hlmCardContent [formGroup]="adminForm" (ngSubmit)="addAdmin()" class="grid items-end gap-3 border-t pt-6 sm:grid-cols-[1fr_1fr_auto]">
+      <hlm-field>
+        <label hlmFieldLabel for="admin-username">Username</label>
+        <input hlmInput id="admin-username" formControlName="username" autocomplete="off" />
+        <hlm-field-error>3-32 lowercase letters, digits, . _ -</hlm-field-error>
+      </hlm-field>
+      <hlm-field>
+        <label hlmFieldLabel for="admin-password">Password</label>
+        <input hlmInput id="admin-password" type="password" formControlName="password" autocomplete="new-password" />
+        <hlm-field-error>At least 12 characters</hlm-field-error>
+      </hlm-field>
+      <button hlmBtn type="submit"><ng-icon name="lucideUserPlus" /> Add admin</button>
+    </form>
+  </section>
+</div>

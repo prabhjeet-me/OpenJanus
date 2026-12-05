@@ -1,5 +1,15 @@
 node_modules/
 .DS_Store
 container/html
-logs/
+/logs/
 output/
+dist/
+.angular/
+*.tsbuildinfo
+
+# Data written by a running container: certificates, WireGuard keys, state.
+# Never commit these (private keys).
+/volumes/
+/configs/
+lab/volumes/
+.env

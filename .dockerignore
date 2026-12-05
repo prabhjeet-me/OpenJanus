@@ -1,8 +1,20 @@
-node_modules
-.git
+# Dependencies and build output are recreated inside the image
+**/node_modules
+**/dist
+**/.angular
+container/html
 output
 logs
-docs
-examples
+
+# Never send private keys or local data to the build
+lab
+volumes
+configs
+**/.env
+
+.git
 .github
 .devcontainer
+.vscode
+docs
+examples

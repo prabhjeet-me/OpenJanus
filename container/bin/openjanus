@@ -1,0 +1,370 @@
+#!/bin/bash
+# OpenJanus engine. Every change (entrypoint, cron, admin UI, you) goes through
+# this command, so all of them behave the same. Run `openjanus help`.
+set -euo pipefail
+
+source /usr/local/openjanus/lib/common.sh
+source "$OJ_LIB/nginx.sh"
+source "$OJ_LIB/sites.sh"
+source "$OJ_LIB/certs.sh"
+source "$OJ_LIB/peers.sh"
+source "$OJ_LIB/dns.sh"
+
+usage() {
+  cat <<'EOF'
+Usage: openjanus <command>
+
+  apply                     Sync VPN peers and DNS, link certificates, reload nginx
+  reload                    Rebuild and test the nginx configuration, then reload
+  certs ensure [--force D]  Request certificates for domains that have none
+  certs renew               Renew due certificates (cron), then retry missing ones
+  certs list                Certificates and domains as JSON
+  certs show NAME           One certificate's details as JSON
+  certs reissue DOMAIN      A new certificate now (applies CB_KEY_TYPE)
+  certs delete NAME         Delete a certificate
+  certs revoke NAME         Revoke a certificate at the CA, then delete it
+  peers sync                Rebuild the WireGuard configuration from WG_PEERS + admin UI
+  peers list                Peers as JSON (handshake, traffic)
+  peers show NAME [--qr|--svg]
+                            A peer's client configuration (or its QR code)
+  peers rotate NAME         New keys for a peer (its old config stops working)
+  vpn rotate-key            New server keys (every client must import its config again)
+  settings                  Effective settings as JSON (environment, admin UI, defaults)
+  settings check            Validate settings JSON from stdin (admin UI)
+  sites preview             Render a site from JSON on stdin (nothing is written)
+  nginx test                nginx -t on the live configuration, as JSON
+  nginx dump                The whole live configuration (nginx -T)
+  nginx show ORIGIN         One file: builtin/NAME, conf/NAME, stream/NAME, site:ID,
+                            raw:conf/NAME, raw:stream/NAME, settings, admin-ui, main
+  passwd                    SHA-512 crypt hash of the password on stdin (basic auth)
+  status                    Everything above as one JSON document
+  versions                  Versions of OpenJanus and its components as JSON
+  health                    Exit 0 when every service is running (HEALTHCHECK)
+  logs NAME [LINES]         Last lines of: openjanus | nginx | certbot
+  maintenance               Delete old log files (daily cron)
+  admin ...                 Admin UI tools: setup-token, reset-password USER, disable-2fa USER
+  version
+EOF
+}
+
+# Runs a command in the background, detached from the caller (admin UI)
+detach() {
+  setsid "$@" >/dev/null 2>&1 </dev/null &
+}
+
+cmd_status() {
+  local services nginx certs peers sites vpn=null
+  services=$(jq -n \
+    --argjson nginx "$(nginx_running && echo true || echo false)" \
+    --argjson crond "$(pgrep -x crond >/dev/null && echo true || echo false)" \
+    --argjson dns "$(dns_running && echo true || echo false)" \
+    --argjson admin "$(admin_enabled && curl -sf -o /dev/null --max-time 2 http://127.0.0.1:8090/api/health && echo true || echo false)" \
+    '{nginx: $nginx, cron: $crond, vpn_dns: $dns, admin: $admin}')
+  nginx=$(cat "$OJ_STATUS/nginx.json" 2>/dev/null || echo null)
+  sites=$(cat "$OJ_STATUS/sites.json" 2>/dev/null || echo null)
+  certs=$(certs_status_json)
+  if vpn_enabled; then
+    peers=$(peers_list_json)
+    vpn=$(jq -n --arg ep "$VPN_ENDPOINT" --arg port "$VPN_PORT" --arg dns "$VPN_DNS" \
+      --arg pub "$(server_public_key 2>/dev/null || true)" --argjson peers "$peers" \
+      --argjson errors "$(jq '.errors' "$OJ_STATUS/peers.json" 2>/dev/null || echo '[]')" \
+      --argjson up "$(ip link show "$WG_IF" >/dev/null 2>&1 && echo true || echo false)" \
+      '{enabled: true, up: $up, endpoint: $ep, port: ($port | tonumber), dns: ($dns | test("^(1|true|yes|on)$"; "i")),
+        subnet: "10.13.13.0/24", server_public_key: $pub, peers: $peers, errors: $errors}')
+  fi
+  jq -n --arg v "${OPENJANUS_VERSION:-dev}" --argjson services "$services" --argjson nginx "$nginx" \
+    --argjson sites "$sites" --argjson certs "$certs" --argjson vpn "$vpn" \
+    --arg admin_domain "$ADMIN_DOMAIN" --argjson admin_public "$(is_true "$ADMIN_PUBLIC" && echo true || echo false)" \
+    --argjson raw "$(is_true "$ADMIN_RAW_CONFIG" && echo true || echo false)" \
+    '{version: $v, services: $services, nginx: $nginx, sites: $sites, certificates: $certs,
+      vpn: ($vpn // {enabled: false}), admin: {domain: $admin_domain, public: $admin_public, raw_config: $raw}}'
+}
+
+cmd_health() {
+  local problems=()
+  nginx_running || problems+=("nginx is not running")
+  pgrep -x crond >/dev/null || problems+=("cron is not running")
+  if vpn_enabled; then
+    ip link show "$WG_IF" >/dev/null 2>&1 || problems+=("$WG_IF is down")
+    is_true "$VPN_DNS" && ! dns_running && problems+=("VPN DNS (dnsmasq) is not running")
+  fi
+  if admin_enabled && ! curl -sf -o /dev/null --max-time 3 http://127.0.0.1:8090/api/health; then
+    problems+=("admin UI is not responding")
+  fi
+  if ((${#problems[@]})); then
+    printf '%s\n' "${problems[@]}" >&2
+    return 1
+  fi
+  echo ok
+}
+
+cmd_logs() {
+  local name="${1:-openjanus}" lines="${2:-200}" file
+  [[ "$lines" =~ ^[0-9]{1,5}$ ]] || die "LINES must be a number" Logs
+  case "$name" in
+    openjanus) file=$(ls -1 "$LOG_FILE_PATH"/all-*.log 2>/dev/null | tail -n 1 || true) ;;
+    nginx) file="$LOG_FILE_PATH/nginx-error.log" ;;
+    certbot) file=/var/log/letsencrypt/letsencrypt.log ;;
+    *) die "Unknown log '$name' (openjanus, nginx, certbot)" Logs ;;
+  esac
+  [[ -n "$file" && -r "$file" ]] || return 0
+  tail -n "$lines" "$file"
+}
+
+cmd_maintenance() {
+  find "$LOG_FILE_PATH" -name '*-????-??-??.log' -mtime +"$LOG_RETENTION_DAYS" -delete 2>/dev/null || true
+  # nginx keeps the file open: truncate instead of rotating
+  local err="$LOG_FILE_PATH/nginx-error.log"
+  if [[ -f "$err" ]] && (($(stat -c %s "$err") > 20 * 1024 * 1024)); then
+    : >"$err"
+    log notice Maintenance "nginx-error.log truncated (over 20 MB)"
+  fi
+}
+
+cmd_apply() {
+  if vpn_enabled; then
+    with_lock peers peers_sync
+    dns_sync
+  else
+    vpn_down
+  fi
+  cron_sync
+  certs_link
+  with_lock nginx nginx_apply "$@"
+}
+
+# Effective settings with where each value comes from
+cmd_settings() {
+  local name origin
+  for name in "${OJ_SETTINGS[@]}"; do
+    if [[ -n "${OJ_LOCKED[$name]:-}" ]]; then origin="env"
+    elif [[ "${!name}" != "${OJ_SETTING_DEFAULT[$name]}" ]]; then origin="ui"
+    else origin="default"; fi
+    jq -n --arg n "$name" --arg v "${!name}" --arg d "${OJ_SETTING_DEFAULT[$name]}" --arg s "$origin" \
+      '{name: $n, value: $v, default: $d, source: $s, locked: ($s == "env")}'
+  done | jq -s --argjson admin_public "$(is_true "$ADMIN_PUBLIC" && echo true || echo false)" \
+    --argjson admin "$(admin_enabled && echo true || echo false)" \
+    --argjson raw "$(is_true "$ADMIN_RAW_CONFIG" && echo true || echo false)" \
+    '{settings: ., admin_ui: $admin, admin_public: $admin_public, raw_config: $raw}'
+}
+
+# What a setting must look like (shown in the admin UI)
+setting_hint() {
+  case "$1" in
+    CB_EMAIL) echo "an email address" ;;
+    CB_SERVER) echo "an ACME directory URL like https://ca.example.com/directory" ;;
+    CB_KEY_TYPE) echo "ecdsa, rsa-2048, rsa-3072 or rsa-4096" ;;
+    CB_CRON_PATTERN) echo "a cron pattern like '0 0 * * *' (5 fields)" ;;
+    VPN_ENDPOINT) echo "a host name or IP address" ;;
+    VPN_PORT) echo "a port, 1-65535" ;;
+    VPN_CLIENT_DNS) echo "up to 4 IP addresses, comma separated" ;;
+    VPN_KEEPALIVE) echo "seconds, 0-3600 (0 = off)" ;;
+    VPN_ROUTES) echo "IPv4 networks like 192.168.1.0/24, comma separated" ;;
+    NGINX_MAX_BODY_SIZE) echo "a size like 10m or 512k" ;;
+    NGINX_RATE_LIMIT) echo "requests per second, 1-999999" ;;
+    NGINX_TLS_MIN) echo "1.2 or 1.3" ;;
+    LOG_RETENTION_DAYS) echo "days, 1-9999" ;;
+    *) echo "true or false" ;;
+  esac
+}
+
+# Validates a settings object on stdin, as the admin UI would save it. Prints
+# {errors: [{name, error}]}; locked (environment) settings can't be changed.
+cmd_settings_check() {
+  local input name value endpoint="" errors="[]"
+  input=$(head -c 65536)
+  jq -e 'type == "object"' <<<"$input" >/dev/null 2>&1 || {
+    echo '{"errors":[{"name":null,"error":"expected a JSON object"}]}'
+    return 0
+  }
+  while IFS=$'\t' read -r name value; do
+    local problem=""
+    [[ "$name" == VPN_CLIENT_DNS || "$name" == VPN_ROUTES ]] && value="${value//[[:space:]]/}"
+    if [[ -z "${OJ_SETTING_DEFAULT[$name]+x}" ]]; then
+      problem="unknown setting"
+    elif [[ -n "${OJ_LOCKED[$name]:-}" ]]; then
+      problem="set by the environment (change it there)"
+    elif ! setting_valid "$name" "$value"; then
+      problem="must be $(setting_hint "$name")"
+    fi
+    [[ "$name" == VPN_ENDPOINT ]] && endpoint="$value"
+    if [[ -n "$problem" ]]; then
+      errors=$(jq --arg n "$name" --arg e "$problem" '. + [{name: $n, error: $e}]' <<<"$errors")
+    fi
+  done < <(jq -r 'to_entries[] | [.key, (.value | if type == "string" then . else tojson end | gsub("^\\s+|\\s+$"; ""))] | @tsv' <<<"$input")
+  # Without the VPN, a VPN-only admin UI can't be reached any more
+  [[ -n "${OJ_LOCKED[VPN_ENDPOINT]:-}" ]] && endpoint="$VPN_ENDPOINT"
+  if admin_enabled && ! is_true "$ADMIN_PUBLIC" && [[ -z "$endpoint" ]]; then
+    errors=$(jq '. + [{name: "VPN_ENDPOINT", error: "the admin UI is VPN only: removing the VPN would lock you out"}]' <<<"$errors")
+  elif [[ -n "$WG_PEERS" && -z "$endpoint" ]]; then
+    errors=$(jq '. + [{name: "VPN_ENDPOINT", error: "WG_PEERS needs the VPN (the container would not start)"}]' <<<"$errors")
+  fi
+  jq -n --argjson e "$errors" '{errors: $e}'
+}
+
+# nginx -t on the live configuration
+cmd_nginx_test() {
+  local out ok=true
+  out=$(openresty -t 2>&1) || ok=false
+  jq -n --argjson ok "$ok" --arg out "$out" '{ok: $ok, output: $out}'
+}
+
+# nginx -T: the whole live configuration. Captured first: nginx reopens
+# /dev/stderr (error_log), which fails when the caller's stdio is a socket (Node).
+cmd_nginx_dump() {
+  local out
+  if ! out=$(openresty -T -q 2>&1); then
+    log error Nginx "nginx -T failed: $out"
+    return 1
+  fi
+  printf '%s\n' "$out"
+}
+
+# nginx_show <origin>: one configuration file as nginx gets it
+cmd_nginx_show() {
+  local origin="${1:-}" name id file
+  name="${origin#*/}"
+  case "$origin" in
+    settings) render_http_conf; return ;;
+    admin-ui) render_admin_conf; return ;;
+    main) file="$NGINX_MAIN_CONF" ;;
+    builtin/*) file="$OJ_BUILTIN/$name" ;;
+    conf/*) file="$OJ_USER_CONF/$name" ;;
+    stream/*) file="$OJ_USER_STREAM/$name" ;;
+    raw:conf/* | raw:stream/*)
+      [[ "$name" =~ $RAW_NAME_RE ]] || die "Unknown file '$origin'" Nginx
+      file="$OJ_STATE/raw/${origin#raw:}"
+      file="${file%/*}/$name.conf"
+      ;;
+    site:*)
+      id="${origin#site:}"
+      [[ "$id" =~ ^[a-z0-9]{6,32}$ ]] || die "Unknown site '$id'" Nginx
+      jq -c --arg id "$id" '.[]? | select(.id == $id)' "$OJ_STATE/sites.json" 2>/dev/null | jq -r -f "$OJ_LIB/site.jq" | jq -r '.conf // .error'
+      return
+      ;;
+    *) die "Unknown file '$origin'" Nginx ;;
+  esac
+  # Names never contain a slash: no way out of the folder
+  [[ "$name" =~ ^[A-Za-z0-9._-]+$ || "$origin" == main ]] || die "Unknown file '$origin'" Nginx
+  [[ -r "$file" ]] || die "No file '$origin'" Nginx
+  cat "$file"
+}
+
+# SHA-512 crypt of the password on stdin (first line), for basic auth
+cmd_passwd() {
+  local password
+  IFS= read -r password || true
+  ((${#password} >= 8 && ${#password} <= 128)) || die "Passwords are 8 to 128 characters" Passwd
+  printf '%s\n' "$password" | openssl passwd -6 -stdin
+}
+
+cmd_versions() {
+  jq -n --arg openjanus "${OPENJANUS_VERSION:-dev}" \
+    --arg openresty "$(openresty -v 2>&1 | sed -n 's#.*openresty/##p')" \
+    --arg certbot "$(certbot --version 2>&1 | awk '{print $2}')" \
+    --arg wireguard "$(wg --version 2>&1 | awk '{print $2}' | sed 's/^v//')" \
+    --arg openssl "$(openssl version 2>/dev/null | awk '{print $2}')" \
+    --arg dnsmasq "$(dnsmasq --version 2>/dev/null | awk 'NR == 1 {print $3}')" \
+    --arg node "$(node --version 2>/dev/null | sed 's/^v//')" \
+    --arg alpine "$(cat /etc/alpine-release 2>/dev/null)" \
+    --arg kernel "$(uname -r)" \
+    '{openjanus: $openjanus, openresty: $openresty, nginx: ($openresty | split(".")[0:3] | join(".")),
+      certbot: $certbot, wireguard_tools: $wireguard, openssl: $openssl, dnsmasq: $dnsmasq, node: $node,
+      alpine: $alpine, kernel: $kernel}'
+}
+
+main() {
+  local cmd="${1:-help}"
+  shift || true
+  case "$cmd" in
+    apply) cmd_apply "$@" ;;
+    reload) with_lock nginx nginx_apply "$@" ;;
+    certs)
+      case "${1:-}" in
+        ensure)
+          shift
+          if [[ "${1:-}" == "--async" ]]; then
+            shift
+            detach /usr/local/bin/openjanus certs ensure "$@"
+          else
+            with_lock certs certs_ensure "$@"
+          fi
+          ;;
+        renew)
+          if [[ "${2:-}" == "--async" ]]; then
+            detach /usr/local/bin/openjanus certs renew
+          else
+            with_lock certs certs_renew
+          fi
+          ;;
+        list) certs_status_json ;;
+        show) certs_show "${2:-}" ;;
+        reissue)
+          if [[ "${3:-}" == "--async" ]]; then
+            valid_domain "${2:-}" || die "Invalid domain '${2:-}'" SSL
+            detach /usr/local/bin/openjanus certs reissue "$2"
+          else
+            with_lock certs certs_reissue "${2:-}"
+          fi
+          ;;
+        delete) with_lock certs certs_delete "${2:-}" ;;
+        revoke) with_lock certs certs_revoke "${2:-}" ;;
+        *) usage >&2 && exit 2 ;;
+      esac
+      ;;
+    peers)
+      vpn_enabled || die "The VPN is off (set VPN_ENDPOINT)" WireGuard
+      case "${1:-}" in
+        sync) with_lock peers peers_sync && dns_sync ;;
+        list) peers_list_json ;;
+        show) peers_show "${2:-}" "${3:-}" ;;
+        rotate) with_lock peers peers_rotate "${2:-}" ;;
+        *) usage >&2 && exit 2 ;;
+      esac
+      ;;
+    vpn)
+      vpn_enabled || die "The VPN is off (set VPN_ENDPOINT)" WireGuard
+      case "${1:-}" in
+        rotate-key) with_lock peers peers_rotate_server ;;
+        *) usage >&2 && exit 2 ;;
+      esac
+      ;;
+    settings)
+      case "${1:-}" in
+        "") cmd_settings ;;
+        check) cmd_settings_check ;;
+        *) usage >&2 && exit 2 ;;
+      esac
+      ;;
+    sites)
+      case "${1:-}" in
+        preview) head -c 262144 | sites_preview ;;
+        *) usage >&2 && exit 2 ;;
+      esac
+      ;;
+    nginx)
+      case "${1:-}" in
+        test) cmd_nginx_test ;;
+        dump) cmd_nginx_dump ;;
+        show) cmd_nginx_show "${2:-}" ;;
+        *) usage >&2 && exit 2 ;;
+      esac
+      ;;
+    passwd) cmd_passwd ;;
+    dns) dns_sync ;;
+    status) cmd_status ;;
+    versions) cmd_versions ;;
+    health) cmd_health ;;
+    logs) cmd_logs "$@" ;;
+    maintenance) cmd_maintenance ;;
+    admin)
+      admin_enabled || die "The admin UI is off (ADMIN_UI=true)" Admin
+      exec su-exec openjanus node "$OJ_ADMIN/backend/dist/cli.js" "$@"
+      ;;
+    version) echo "${OPENJANUS_VERSION:-dev}" ;;
+    help | -h | --help) usage ;;
+    *) usage >&2 && exit 2 ;;
+  esac
+}
+
+main "$@"

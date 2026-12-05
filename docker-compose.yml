@@ -8,21 +8,21 @@ services:
     devices:
       - /dev/net/tun:/dev/net/tun
     environment:
-      - CB_TESTING=0
       - CB_EMAIL=dev@example.com
-      - CB_DOMAINs=example.com app1.example.com
-      - WG_PEERS=phone:10.13.13.2,tablet:10.13.13.3
+      - CB_DOMAINS=example.com app1.example.com
       - VPN_ENDPOINT=vpn.example.com
-      - VPN_PORT=51820
-      - SERVER_PUBLIC_IP=xx.xx.xx.xx
+      - WG_PEERS=phone:10.13.13.2,tablet:10.13.13.3
+      # Admin UI (optional): VPN only, on its own domain
+      # - ADMIN_UI=true
+      # - ADMIN_DOMAIN=admin.example.com
     ports:
       - "80:80"
       - "443:443"
       - "51820:51820/udp"
     volumes:
-      - ./configs/conf:/etc/openjanus/conf:ro # Nginx config
-      - ./configs/stream:/etc/openjanus/stream:ro # Nginx steam config
+      - ./configs/conf:/etc/openjanus/conf:ro # Nginx configs (server blocks)
+      - ./configs/stream:/etc/openjanus/stream:ro # Nginx stream configs (TCP/UDP)
       - ./volumes/letsencrypt:/etc/letsencrypt # SSL certificates
-      - ./volumes/openjanus/ssl:/etc/openjanus/ssl # Stores DH param
-      - ./volumes/openjanus/var:/var/lib/openjanus # Stores run state
-      - ./volumes/wireguard:/etc/wireguard # VPN configs
+      - ./volumes/openjanus/ssl:/etc/openjanus/ssl # DH parameters
+      - ./volumes/openjanus/var:/var/lib/openjanus # State, certificate links, admin UI data
+      - ./volumes/wireguard:/etc/wireguard # VPN keys and peer configs

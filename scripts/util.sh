@@ -1,54 +1,31 @@
 #!/bin/bash
+# Logging for the build scripts (the container has its own: container/lib/common.sh)
 set -euo pipefail
 
-# Color codes
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-MAGENTA='\033[0;35m'
-CYAN='\033[0;36m'
-RESET='\033[0m'
-LOG_FILE_PATH="${LOG_FILE_PATH:-'./'}"
+LOG_FILE_PATH="${LOG_FILE_PATH:-./logs}"
 
-# Logging function
+# log <type> <module> <message...>: coloured line on screen, plain line in
+# LOG_FILE_PATH/<type>-YYYY-MM-DD.log and all-YYYY-MM-DD.log
 log() {
-  local type=$1
-  local module=$2
+  local type="$1" module="$2"
   shift 2
-  local message="$*"
+  local message="$*" color level
 
-  local color_code
-
-  # Auto-select color based on type
   case "${type,,}" in
-    error|err|fatal) color_code=$RED ;;
-    warning|warn)    color_code=$YELLOW ;;
-    info|debug)      color_code=$BLUE ;;
-    success|ok)      color_code=$GREEN ;;
-    notice)          color_code=$CYAN ;;
-    *)               color_code=$MAGENTA ;; # default color
+    error | err | fatal) color='\033[0;31m' level=error ;;
+    warning | warn) color='\033[1;33m' level=warning ;;
+    info | debug) color='\033[0;34m' level=info ;;
+    success | ok) color='\033[0;32m' level=success ;;
+    notice) color='\033[0;36m' level=notice ;;
+    *) color='\033[0;35m' level=other ;;
   esac
 
-  # Timestamp
-  local timestamp
-  timestamp=$(date '+%Y-%m-%d %H:%M:%S UTC')
+  local day line
+  day=$(date -u '+%Y-%m-%d')
+  line="[$(date -u '+%Y-%m-%d %H:%M:%S') UTC] [${type^^}] <${module}> ${message}"
+  printf '%b%s\033[0m\n' "$color" "$line"
 
-  output="[${timestamp}] [${type^^}] <${module}> ${message}"
-
-  # Print formatted log line
-  echo -e "${color_code}$output${RESET}"
-
-  # Create log file path
   mkdir -p "$LOG_FILE_PATH"
-
-  case "${type,,}" in
-  error|err|fatal) echo -e "${output}" >> "$LOG_FILE_PATH/error-$(date '+%Y-%m-%d').log" ;;
-  warning|warn) echo -e "${output}" >> "$LOG_FILE_PATH/warning-$(date '+%Y-%m-%d').log" ;;
-  info|debug) echo -e "${output}" >> "$LOG_FILE_PATH/info-$(date '+%Y-%m-%d').log" ;;
-  success|ok) echo -e "${output}" >> "$LOG_FILE_PATH/success-$(date '+%Y-%m-%d').log" ;;
-  notice) echo -e "${output}" >> echo -e "${output}" >> "$LOG_FILE_PATH/notice-$(date '+%Y-%m-%d').log" ;;
-  esac
-
-  echo -e "${output}" >> "$LOG_FILE_PATH/all-$(date '+%Y-%m-%d').log"
+  printf '%s\n' "$line" >>"$LOG_FILE_PATH/$level-$day.log"
+  printf '%s\n' "$line" >>"$LOG_FILE_PATH/all-$day.log"
 }

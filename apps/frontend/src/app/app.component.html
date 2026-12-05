@@ -1,0 +1,6 @@
+@if (bare()) {
+  <router-outlet />
+} @else if (bare() === false) {
+  <app-shell />
+}
+<hlm-toaster />

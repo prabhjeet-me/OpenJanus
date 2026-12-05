@@ -1,0 +1,78 @@
+<app-page-header title="Configuration" description="Certificates, VPN and nginx defaults. Applied as soon as you save; no restart needed.">
+  <button hlmBtn (click)="save()" [disabled]="saving() || !data()">{{ saving() ? 'Applying…' : 'Save' }}</button>
+</app-page-header>
+
+@if (errors().length) {
+  <section hlmCard class="border-destructive/40 animate-page mb-6" role="alert">
+    <div hlmCardHeader><h3 hlmCardTitle>Not saved</h3></div>
+    <ul hlmCardContent class="grid list-inside list-disc gap-1 text-sm">
+      @for (e of errors(); track e) {
+        <li>{{ e }}</li>
+      }
+    </ul>
+  </section>
+}
+
+@if (data()) {
+  <form [formGroup]="form" (ngSubmit)="save()" class="animate-page grid gap-6 lg:grid-cols-2">
+    @for (g of groups; track g.title) {
+      <section hlmCard>
+        <div hlmCardHeader>
+          <h3 hlmCardTitle>{{ g.title }}</h3>
+          <p hlmCardDescription>{{ g.description }}</p>
+        </div>
+        <div hlmCardContent class="grid gap-4">
+          @for (f of g.fields; track f.name) {
+            @if (setting(f.name); as s) {
+              <div class="grid gap-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-sm font-medium" [attr.for]="'set-' + f.name">{{ f.label }}</label>
+                  @if (s.locked) {
+                    <span hlmBadge variant="outline" [title]="'Set by ' + f.name + ' in the container environment'">env · {{ f.name }}</span>
+                  } @else if (s.source === 'default') {
+                    <span class="text-muted-foreground text-xs">default</span>
+                  }
+                </div>
+                @switch (f.kind) {
+                  @case ('bool') {
+                    <hlm-switch
+                      [id]="'set-' + f.name"
+                      [checked]="truthy(form.controls[f.name].value)"
+                      [disabled]="s.locked"
+                      (checkedChange)="setBool(f.name, $event)"
+                    />
+                  }
+                  @case ('select') {
+                    <hlm-select [formControlName]="f.name" [itemToString]="optionLabel(f)">
+                      <hlm-select-trigger class="w-full" [id]="'set-' + f.name"><hlm-select-value /></hlm-select-trigger>
+                      <hlm-select-content *hlmSelectPortal>
+                        @for (o of f.options; track o.value) {
+                          <hlm-select-item [value]="o.value">{{ o.label }}</hlm-select-item>
+                        }
+                      </hlm-select-content>
+                    </hlm-select>
+                  }
+                  @default {
+                    <input
+                      hlmInput
+                      [id]="'set-' + f.name"
+                      [type]="f.kind === 'number' ? 'number' : 'text'"
+                      [formControlName]="f.name"
+                      [placeholder]="f.placeholder ?? s.default"
+                      autocomplete="off"
+                    />
+                  }
+                }
+                <p class="text-muted-foreground text-xs">{{ f.help }}</p>
+              </div>
+            }
+          }
+        </div>
+      </section>
+    }
+  </form>
+  <p class="text-muted-foreground mt-4 text-xs">
+    Values set in the container's environment (docker-compose) are locked here: remove them there to manage them from this page. Domains (CB_DOMAINS), WG_PEERS, the
+    admin UI and raw nginx files (ADMIN_RAW_CONFIG) stay environment only.
+  </p>
+}
