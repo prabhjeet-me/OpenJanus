@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.0.0](https://github.com/prabhjeet-me/OpenJanus/compare/v1.1.0...v2.0.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* error pages no longer replace app responses, strict security headers are opt-in presets, peers missing from WG_PEERS are revoked, default_server is reserved, code moved to /usr/local/openjanus and /etc/openjanus is no longer a volume, assets moved to /_openjanus/. See "Upgrading from 1.x" in the README.
+
+### Features
+
+* OpenJanus 2.0 with engine, admin UI and per-domain certificates ([19ae7a2](https://github.com/prabhjeet-me/OpenJanus/commit/19ae7a2672e6a72e5d03d29c3c3f57e222b25e6f))
+
+
+### Bug Fixes
+
+* track logs module and component ignored by .gitignore ([0609034](https://github.com/prabhjeet-me/OpenJanus/commit/0609034a8c40bee7df2327dd88cffae2630ddfd7))
+
 ## [1.1.0](https://github.com/prabhjeet-me/OpenJanus/compare/v1.0.1...v1.1.0) (2026-03-21)
 
 
