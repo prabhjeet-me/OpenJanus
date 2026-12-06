@@ -3,7 +3,14 @@ import { ConfigService } from '@nestjs/config';
 import { execFile } from 'node:child_process';
 import { stripVTControlCharacters } from 'node:util';
 import { EnvironmentVariables } from '../../common/environment/environment.validator.js';
-import type { CertificateDetails, EngineSettings, EngineStatus, NginxTest, SettingsCheck, Versions } from './engine.dto.js';
+import type {
+  CertificateDetails,
+  EngineSettings,
+  EngineStatus,
+  NginxTest,
+  SettingsCheck,
+  Versions,
+} from './engine.dto.js';
 
 /**
  * Runs the `openjanus` engine command. The admin UI never edits nginx,
@@ -18,11 +25,17 @@ export class EngineService {
   private readonly _command: string[];
 
   constructor(config: ConfigService<EnvironmentVariables, true>) {
-    this._command = config.get('ENGINE_COMMAND', { infer: true }).split(/\s+/).filter(Boolean);
+    this._command = config
+      .get('ENGINE_COMMAND', { infer: true })
+      .split(/\s+/)
+      .filter(Boolean);
   }
 
   /** Runs `openjanus <args>` (with `input` on stdin) and returns stdout; engine errors become 502 with its message */
-  exec(args: string[], options: { input?: string; timeoutMs?: number } = {}): Promise<string> {
+  exec(
+    args: string[],
+    options: { input?: string; timeoutMs?: number } = {},
+  ): Promise<string> {
     const [bin, ...prefix] = this._command;
     return new Promise((resolve, reject) => {
       const child = execFile(
@@ -31,7 +44,8 @@ export class EngineService {
         { timeout: options.timeoutMs ?? 120_000, maxBuffer: 16 * 1024 * 1024 },
         (error, stdout, stderr) => {
           if (!error) return resolve(stdout);
-          const detail = this.lastError(stderr) || error.message || 'engine failed';
+          const detail =
+            this.lastError(stderr) || error.message || 'engine failed';
           // Never log stdin (passwords); the arguments carry no secrets
           this._logger.error(`openjanus ${args.join(' ')}: ${detail}`);
           reject(new BadGatewayException(detail));
@@ -57,7 +71,12 @@ export class EngineService {
 
   /** Requests missing certificates in the background (certbot can take a minute) */
   ensureCertificates(force?: string) {
-    return this.exec(['certs', 'ensure', '--async', ...(force ? ['--force', force] : [])]);
+    return this.exec([
+      'certs',
+      'ensure',
+      '--async',
+      ...(force ? ['--force', force] : []),
+    ]);
   }
 
   renewCertificates() {
@@ -86,7 +105,12 @@ export class EngineService {
   }
 
   peerConfig(name: string, format: 'conf' | 'svg') {
-    return this.exec(['peers', 'show', name, ...(format === 'svg' ? ['--svg'] : [])]);
+    return this.exec([
+      'peers',
+      'show',
+      name,
+      ...(format === 'svg' ? ['--svg'] : []),
+    ]);
   }
 
   rotatePeer(name: string) {
@@ -103,12 +127,18 @@ export class EngineService {
 
   /** The engine's own validation of a settings object (it is the one that enforces it) */
   checkSettings(values: Record<string, string>) {
-    return this.json<SettingsCheck>(['settings', 'check'], JSON.stringify(values));
+    return this.json<SettingsCheck>(
+      ['settings', 'check'],
+      JSON.stringify(values),
+    );
   }
 
   /** What a site becomes in nginx, without saving it */
   previewSite(site: object) {
-    return this.json<{ conf?: string; error?: string }>(['sites', 'preview'], JSON.stringify(site));
+    return this.json<{ conf?: string; error?: string }>(
+      ['sites', 'preview'],
+      JSON.stringify(site),
+    );
   }
 
   /** SHA-512 crypt hash for basic auth (the password goes through stdin) */
@@ -142,7 +172,8 @@ export class EngineService {
       .split('\n')
       .map((l) => l.trim())
       .filter(Boolean);
-    const line = lines.findLast((l) => /\[(ERROR|FATAL)\]/.test(l)) ?? lines.at(-1);
+    const line =
+      lines.findLast((l) => /\[(ERROR|FATAL)\]/.test(l)) ?? lines.at(-1);
     return line?.replace(/^\[[^\]]+\] \[[A-Z]+\] <[^>]+> /, '');
   }
 }

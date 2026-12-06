@@ -14,8 +14,14 @@ export class LoginLimiter {
 
   /** Throws 429 while `ip` / `ip + username` is locked out */
   check(ip: string, username: string) {
-    if (this.count(`ip:${ip}`) >= PER_IP || this.count(`acct:${ip}:${username}`) >= PER_ACCOUNT) {
-      throw new HttpException('Too many failed sign-ins. Try again in 15 minutes.', HttpStatus.TOO_MANY_REQUESTS);
+    if (
+      this.count(`ip:${ip}`) >= PER_IP ||
+      this.count(`acct:${ip}:${username}`) >= PER_ACCOUNT
+    ) {
+      throw new HttpException(
+        'Too many failed sign-ins. Try again in 15 minutes.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
   }
 

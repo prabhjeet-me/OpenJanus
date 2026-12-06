@@ -1,5 +1,10 @@
-<app-page-header title="Certificates" description="One Let's Encrypt certificate per domain, renewed automatically before it expires.">
-  <button hlmBtn variant="outline" (click)="ngOnInit()"><ng-icon name="lucideRefreshCw" /> Refresh</button>
+<app-page-header
+  title="Certificates"
+  description="One Let's Encrypt certificate per domain, renewed automatically before it expires."
+>
+  <button hlmBtn variant="outline" (click)="ngOnInit()">
+    <ng-icon name="lucideRefreshCw" /> Refresh
+  </button>
   <button hlmBtn variant="outline" (click)="renew()" [disabled]="!!busy()">Renew due now</button>
 </app-page-header>
 
@@ -23,31 +28,62 @@
                 <td hlmTd>
                   <p class="font-medium">{{ c.domain }}</p>
                   @if (c.certificate && c.certificate !== c.domain) {
-                    <p class="text-muted-foreground text-xs">covered by certificate {{ c.certificate }}</p>
+                    <p class="text-muted-foreground text-xs">
+                      covered by certificate {{ c.certificate }}
+                    </p>
                   }
                 </td>
                 <td hlmTd class="hidden sm:table-cell">{{ sources[c.source] }}</td>
                 <td hlmTd>
-                  <span hlmBadge [variant]="status[c.status].variant">{{ status[c.status].label }}</span>
+                  <span hlmBadge [variant]="status[c.status].variant">{{
+                    status[c.status].label
+                  }}</span>
                   @if (c.last_error && c.status !== 'valid') {
-                    <p class="text-muted-foreground mt-1 max-w-96 font-mono text-xs break-all">{{ c.last_error.error }}</p>
+                    <p class="text-muted-foreground mt-1 max-w-96 font-mono text-xs break-all">
+                      {{ c.last_error.error }}
+                    </p>
                   }
                 </td>
                 <td hlmTd class="hidden md:table-cell">
                   @if (c.not_after) {
-                    {{ c.not_after | date: 'mediumDate' }} <span class="text-muted-foreground text-xs">({{ c.days_left }} days)</span>
+                    {{ c.not_after | date: 'mediumDate' }}
+                    <span class="text-muted-foreground text-xs">({{ c.days_left }} days)</span>
                   } @else {
                     –
                   }
                 </td>
                 <td hlmTd class="text-right whitespace-nowrap">
                   @if (c.status !== 'valid' && c.status !== 'expiring') {
-                    <button hlmBtn variant="outline" size="sm" (click)="issue(c)" [disabled]="busy() === c.domain">Request now</button>
+                    <button
+                      hlmBtn
+                      variant="outline"
+                      size="sm"
+                      (click)="issue(c)"
+                      [disabled]="busy() === c.domain"
+                    >
+                      Request now
+                    </button>
                   } @else {
-                    <button hlmBtn variant="outline" size="sm" (click)="reissue(c)" [disabled]="busy() === c.domain">Renew now</button>
+                    <button
+                      hlmBtn
+                      variant="outline"
+                      size="sm"
+                      (click)="reissue(c)"
+                      [disabled]="busy() === c.domain"
+                    >
+                      Renew now
+                    </button>
                   }
                   @if (c.source === 'extra') {
-                    <button hlmBtn variant="ghost" size="icon-sm" class="text-destructive" [attr.aria-label]="'Stop requesting ' + c.domain" hlmTooltip="Remove domain" (click)="removeDomain(c.domain)">
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="icon-sm"
+                      class="text-destructive"
+                      [attr.aria-label]="'Stop requesting ' + c.domain"
+                      hlmTooltip="Remove domain"
+                      (click)="removeDomain(c.domain)"
+                    >
                       <ng-icon name="lucideTrash2" />
                     </button>
                   }
@@ -59,14 +95,17 @@
       </div>
     </section>
     <p class="text-muted-foreground mt-3 text-xs">
-      A domain's DNS must point to this server and port 80 must be reachable from the internet. After a failure OpenJanus waits an hour before asking again
-      (Let's Encrypt rate limits); “Request now” skips that wait. Email, CA, key type and renewal schedule are in Configuration.
+      A domain's DNS must point to this server and port 80 must be reachable from the internet.
+      After a failure OpenJanus waits an hour before asking again (Let's Encrypt rate limits);
+      “Request now” skips that wait. Email, CA, key type and renewal schedule are in Configuration.
     </p>
   } @else {
     <div hlmEmpty class="animate-page rounded-xl border border-dashed py-14">
       <div hlmEmptyHeader>
         <div hlmEmptyTitle>No domains yet</div>
-        <div hlmEmptyDescription>Add a site, a domain below, or list domains in CB_DOMAINS for hand-written configs.</div>
+        <div hlmEmptyDescription>
+          Add a site, a domain below, or list domains in CB_DOMAINS for hand-written configs.
+        </div>
       </div>
     </div>
   }
@@ -75,16 +114,25 @@
     <div hlmCardHeader>
       <h3 hlmCardTitle>Certificate for a hand-written or raw config</h3>
       <p hlmCardDescription>
-        Gets a certificate without creating a site. Use it at <code>/var/lib/openjanus/certs/&lt;domain&gt;/fullchain.pem</code> and
+        Gets a certificate without creating a site. Use it at
+        <code>/var/lib/openjanus/certs/&lt;domain&gt;/fullchain.pem</code> and
         <code>privkey.pem</code>.
       </p>
     </div>
     <form hlmCardContent class="flex flex-wrap items-start gap-2" (ngSubmit)="addDomain()">
       <hlm-field class="min-w-64 flex-1">
-        <input hlmInput [formControl]="domain" placeholder="api.example.com" autocomplete="off" aria-label="Domain" />
+        <input
+          hlmInput
+          [formControl]="domain"
+          placeholder="api.example.com"
+          autocomplete="off"
+          aria-label="Domain"
+        />
         <hlm-field-error>A host name like api.example.com (no wildcard)</hlm-field-error>
       </hlm-field>
-      <button hlmBtn type="submit" [disabled]="busy() === '+'"><ng-icon name="lucidePlus" /> Domain</button>
+      <button hlmBtn type="submit" [disabled]="busy() === '+'">
+        <ng-icon name="lucidePlus" /> Domain
+      </button>
     </form>
   </section>
 
@@ -92,7 +140,9 @@
     <section hlmCard class="animate-page mt-6 overflow-hidden py-0">
       <div hlmCardHeader class="pt-6">
         <h3 hlmCardTitle>Certificates on this server</h3>
-        <p hlmCardDescription>Every certificate in /etc/letsencrypt, including old ones no domain uses any more.</p>
+        <p hlmCardDescription>
+          Every certificate in /etc/letsencrypt, including old ones no domain uses any more.
+        </p>
       </div>
       <div hlmTableContainer>
         <table hlmTable>
@@ -108,18 +158,35 @@
             @for (c of d.certificates; track c.name) {
               <tr hlmTr>
                 <td hlmTd class="font-medium">{{ c.name }}</td>
-                <td hlmTd class="hidden max-w-80 truncate text-xs sm:table-cell" [title]="c.domains.join(', ')">{{ c.domains.join(', ') }}</td>
+                <td
+                  hlmTd
+                  class="hidden max-w-80 truncate text-xs sm:table-cell"
+                  [title]="c.domains.join(', ')"
+                >
+                  {{ c.domains.join(', ') }}
+                </td>
                 <td hlmTd class="hidden md:table-cell">{{ c.not_after | date: 'mediumDate' }}</td>
                 <td hlmTd class="text-right">
-                  <button hlmBtn variant="ghost" size="icon-sm" [hlmDropdownMenuTrigger]="menu" [attr.aria-label]="'Actions for ' + c.name" [disabled]="busy() === c.name">
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    [hlmDropdownMenuTrigger]="menu"
+                    [attr.aria-label]="'Actions for ' + c.name"
+                    [disabled]="busy() === c.name"
+                  >
                     <ng-icon name="lucideEllipsis" />
                   </button>
                   <ng-template #menu>
                     <hlm-dropdown-menu class="w-44">
-                      <button hlmDropdownMenuItem (click)="details(c.name)"><ng-icon name="lucideInfo" /> Details</button>
+                      <button hlmDropdownMenuItem (click)="details(c.name)">
+                        <ng-icon name="lucideInfo" /> Details
+                      </button>
                       <hlm-dropdown-menu-separator />
                       <button hlmDropdownMenuItem (click)="delete(c.name)">Delete</button>
-                      <button hlmDropdownMenuItem variant="destructive" (click)="revoke(c.name)">Revoke…</button>
+                      <button hlmDropdownMenuItem variant="destructive" (click)="revoke(c.name)">
+                        Revoke…
+                      </button>
                     </hlm-dropdown-menu>
                   </ng-template>
                 </td>

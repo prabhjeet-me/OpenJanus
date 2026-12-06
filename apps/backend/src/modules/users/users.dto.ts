@@ -1,7 +1,9 @@
 import { IsString, Length, Matches, MaxLength } from 'class-validator';
 
 export class CreateAdminDto {
-  @Matches(/^[a-z0-9][a-z0-9._-]{2,31}$/, { message: 'username: 3-32 lowercase letters, digits, . _ -' })
+  @Matches(/^[a-z0-9][a-z0-9._-]{2,31}$/, {
+    message: 'username: 3-32 lowercase letters, digits, . _ -',
+  })
   username: string;
 
   @IsString()

@@ -84,41 +84,41 @@ Keep `./volumes` out of git: it holds private keys.
 
 ## Environment Variables
 
-| Variable | Required | Default | Description |
-| :-- | :-: | :-- | :-- |
-| CB_EMAIL | With domains | | Email for the Let's Encrypt account and expiry notices. |
-| CB_DOMAINS | False | | Domains to get certificates for, separated by spaces or commas (no wildcards). The 1.x name `CB_DOMAINs` still works. |
-| CB_CRON_PATTERN | False | `0 0 * * *` | When to check for renewals (cron syntax). Certificates are renewed 30 days before they expire. |
-| CB_TESTING | False | `0` | `1` = Let's Encrypt staging CA (untrusted test certificates) and dry-run renewals. |
-| CB_SERVER | False | | Another ACME directory URL, e.g. a private CA or [Pebble](#local-test-lab). Overrides `CB_TESTING`. |
-| CB_KEY_TYPE | False | `ecdsa` | Key of new certificates: `ecdsa`, `rsa-2048`, `rsa-3072` or `rsa-4096`. Existing ones change at their next renewal. |
-| VPN_ENDPOINT | For the VPN | | Host name or IP that clients connect to (e.g. `vpn.example.com`). Leave empty to turn the VPN off. |
-| VPN_PORT | False | `51820` | Port clients connect to. Change it when the host maps another port to the container's 51820. |
-| WG_PEERS | False | | Peers as `name:ip` pairs, comma separated (`phone:10.13.13.2,laptop:10.13.13.3`). IPs from 10.13.13.2 to .254. Removing a peer revokes it. |
-| VPN_DNS | False | `true` | Clients use the VPN's DNS (10.13.13.1): your domains resolve to the VPN, everything else is forwarded. `false` = clients use `VPN_CLIENT_DNS`. |
-| VPN_CLIENT_DNS | False | `1.1.1.1` | DNS servers in client configs when `VPN_DNS=false` (up to 4, comma separated). |
-| VPN_KEEPALIVE | False | `25` | Seconds between client keepalives (keeps NAT mappings open); `0` = off. |
-| VPN_ROUTES | False | | More networks clients reach through the VPN (e.g. `172.20.0.0/16`, comma separated). Needs `--sysctl net.ipv4.ip_forward=1`. |
-| NGINX_MAX_BODY_SIZE | False | `10m` | Largest request body (uploads), e.g. `100m`. Sites can override it. |
-| NGINX_RATE_LIMIT | False | `30` | Requests per second per client IP in `rate_limit.conf` (bursts of 60). |
-| NGINX_GZIP | False | `true` | Compress text responses. |
-| NGINX_TLS_MIN | False | `1.2` | Oldest TLS version: `1.2` or `1.3`. |
-| NGINX_ACCESS_LOG | False | `true` | Write the JSON access log. |
-| SERVER_PUBLIC_IP | False | | 1.x clients only: their configs route this IP through the tunnel, so OpenJanus forwards it to nginx. Not needed for new clients. |
-| VPN_ROUTE_PUBLIC_IP | False | `false` | Generate client configs the 1.x way (server's public IP through the tunnel). Needs `SERVER_PUBLIC_IP`. |
-| SSL_DH_SIZE | False | `2048` | DH parameter size (2048, 3072 or 4096). Generated on first start. |
-| ADMIN_UI | False | `false` | `true` to run the [admin UI](#admin-ui). |
-| ADMIN_DOMAIN | With the admin UI | | Domain the admin UI is served on (it gets its own certificate). |
-| ADMIN_PUBLIC | False | `false` | `true` makes the admin UI reachable from anywhere. By default it is VPN only. |
-| ADMIN_SESSION_HOURS | False | `12` | How long an admin stays signed in. |
-| ADMIN_OIDC_ISSUER | False | | Single sign-on: OpenID Connect issuer URL (Keycloak realm, Google, Authentik...). |
-| ADMIN_OIDC_CLIENT_ID / ADMIN_OIDC_CLIENT_SECRET | With SSO | | Client registered at the provider. Redirect URI: `https://<ADMIN_DOMAIN>/api/auth/oidc/callback`. |
-| ADMIN_OIDC_ALLOWED | With SSO | | Emails or usernames allowed in, comma separated. |
-| ADMIN_OIDC_ROLE | With SSO | | A role or group that grants access (realm / client roles, `groups` or `roles` claims). Single sign-on stays off unless this or `ADMIN_OIDC_ALLOWED` is set. |
-| ADMIN_OIDC_NAME | False | `Single sign-on` | Label of the sign-in button. |
-| ADMIN_RAW_CONFIG | False | `false` | `true` lets admins write raw nginx files in the UI. nginx runs them as root (Lua included): only for admins you would give a shell. Env only. |
-| ADMIN_UPDATE_CHECK | False | `true` | The UI asks Docker Hub for newer OpenJanus versions (every 6 hours). |
-| LOG_RETENTION_DAYS | False | `14` | Days to keep OpenJanus log files. |
+| Variable                                        |     Required      | Default          | Description                                                                                                                                                 |
+| :---------------------------------------------- | :---------------: | :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CB_EMAIL                                        |   With domains    |                  | Email for the Let's Encrypt account and expiry notices.                                                                                                     |
+| CB_DOMAINS                                      |       False       |                  | Domains to get certificates for, separated by spaces or commas (no wildcards). The 1.x name `CB_DOMAINs` still works.                                       |
+| CB_CRON_PATTERN                                 |       False       | `0 0 * * *`      | When to check for renewals (cron syntax). Certificates are renewed 30 days before they expire.                                                              |
+| CB_TESTING                                      |       False       | `0`              | `1` = Let's Encrypt staging CA (untrusted test certificates) and dry-run renewals.                                                                          |
+| CB_SERVER                                       |       False       |                  | Another ACME directory URL, e.g. a private CA or [Pebble](#local-test-lab). Overrides `CB_TESTING`.                                                         |
+| CB_KEY_TYPE                                     |       False       | `ecdsa`          | Key of new certificates: `ecdsa`, `rsa-2048`, `rsa-3072` or `rsa-4096`. Existing ones change at their next renewal.                                         |
+| VPN_ENDPOINT                                    |    For the VPN    |                  | Host name or IP that clients connect to (e.g. `vpn.example.com`). Leave empty to turn the VPN off.                                                          |
+| VPN_PORT                                        |       False       | `51820`          | Port clients connect to. Change it when the host maps another port to the container's 51820.                                                                |
+| WG_PEERS                                        |       False       |                  | Peers as `name:ip` pairs, comma separated (`phone:10.13.13.2,laptop:10.13.13.3`). IPs from 10.13.13.2 to .254. Removing a peer revokes it.                  |
+| VPN_DNS                                         |       False       | `true`           | Clients use the VPN's DNS (10.13.13.1): your domains resolve to the VPN, everything else is forwarded. `false` = clients use `VPN_CLIENT_DNS`.              |
+| VPN_CLIENT_DNS                                  |       False       | `1.1.1.1`        | DNS servers in client configs when `VPN_DNS=false` (up to 4, comma separated).                                                                              |
+| VPN_KEEPALIVE                                   |       False       | `25`             | Seconds between client keepalives (keeps NAT mappings open); `0` = off.                                                                                     |
+| VPN_ROUTES                                      |       False       |                  | More networks clients reach through the VPN (e.g. `172.20.0.0/16`, comma separated). Needs `--sysctl net.ipv4.ip_forward=1`.                                |
+| NGINX_MAX_BODY_SIZE                             |       False       | `10m`            | Largest request body (uploads), e.g. `100m`. Sites can override it.                                                                                         |
+| NGINX_RATE_LIMIT                                |       False       | `30`             | Requests per second per client IP in `rate_limit.conf` (bursts of 60).                                                                                      |
+| NGINX_GZIP                                      |       False       | `true`           | Compress text responses.                                                                                                                                    |
+| NGINX_TLS_MIN                                   |       False       | `1.2`            | Oldest TLS version: `1.2` or `1.3`.                                                                                                                         |
+| NGINX_ACCESS_LOG                                |       False       | `true`           | Write the JSON access log.                                                                                                                                  |
+| SERVER_PUBLIC_IP                                |       False       |                  | 1.x clients only: their configs route this IP through the tunnel, so OpenJanus forwards it to nginx. Not needed for new clients.                            |
+| VPN_ROUTE_PUBLIC_IP                             |       False       | `false`          | Generate client configs the 1.x way (server's public IP through the tunnel). Needs `SERVER_PUBLIC_IP`.                                                      |
+| SSL_DH_SIZE                                     |       False       | `2048`           | DH parameter size (2048, 3072 or 4096). Generated on first start.                                                                                           |
+| ADMIN_UI                                        |       False       | `false`          | `true` to run the [admin UI](#admin-ui).                                                                                                                    |
+| ADMIN_DOMAIN                                    | With the admin UI |                  | Domain the admin UI is served on (it gets its own certificate).                                                                                             |
+| ADMIN_PUBLIC                                    |       False       | `false`          | `true` makes the admin UI reachable from anywhere. By default it is VPN only.                                                                               |
+| ADMIN_SESSION_HOURS                             |       False       | `12`             | How long an admin stays signed in.                                                                                                                          |
+| ADMIN_OIDC_ISSUER                               |       False       |                  | Single sign-on: OpenID Connect issuer URL (Keycloak realm, Google, Authentik...).                                                                           |
+| ADMIN_OIDC_CLIENT_ID / ADMIN_OIDC_CLIENT_SECRET |     With SSO      |                  | Client registered at the provider. Redirect URI: `https://<ADMIN_DOMAIN>/api/auth/oidc/callback`.                                                           |
+| ADMIN_OIDC_ALLOWED                              |     With SSO      |                  | Emails or usernames allowed in, comma separated.                                                                                                            |
+| ADMIN_OIDC_ROLE                                 |     With SSO      |                  | A role or group that grants access (realm / client roles, `groups` or `roles` claims). Single sign-on stays off unless this or `ADMIN_OIDC_ALLOWED` is set. |
+| ADMIN_OIDC_NAME                                 |       False       | `Single sign-on` | Label of the sign-in button.                                                                                                                                |
+| ADMIN_RAW_CONFIG                                |       False       | `false`          | `true` lets admins write raw nginx files in the UI. nginx runs them as root (Lua included): only for admins you would give a shell. Env only.               |
+| ADMIN_UPDATE_CHECK                              |       False       | `true`           | The UI asks Docker Hub for newer OpenJanus versions (every 6 hours).                                                                                        |
+| LOG_RETENTION_DAYS                              |       False       | `14`             | Days to keep OpenJanus log files.                                                                                                                           |
 
 **Environment or admin UI.** The `CB_*` (except `CB_DOMAINS`), `VPN_*` (except `WG_PEERS`), `NGINX_*` and `LOG_RETENTION_DAYS` settings can also be changed in the admin UI (_Configuration_). A variable you set in the environment wins and is shown locked there; unset ones use the UI's value, then the default. Every value is validated by the engine before it is used.
 
@@ -126,23 +126,23 @@ Keep `./volumes` out of git: it holds private keys.
 
 ## Volumes
 
-| Container Path | Type | Description |
-| :-- | :-: | :-- |
-| /etc/openjanus/conf | ro | Your nginx `server` blocks (http). `*.main` files are included at nginx's top level. |
-| /etc/openjanus/stream | ro | Your nginx `server` blocks for TCP/UDP forwarding. |
-| /etc/letsencrypt | rw | Certificates and the Let's Encrypt account. |
-| /etc/openjanus/ssl | rw | DH parameters. |
-| /var/lib/openjanus | rw | State: admin UI sites, peers and accounts, certificate links, status. |
-| /etc/wireguard | rw | Server keys and one client config per peer (`peers/<name>.conf`). |
-| /srv/www | ro | Optional: one folder per static site of the admin UI (site type _Static files_). |
+| Container Path        | Type | Description                                                                          |
+| :-------------------- | :--: | :----------------------------------------------------------------------------------- |
+| /etc/openjanus/conf   |  ro  | Your nginx `server` blocks (http). `*.main` files are included at nginx's top level. |
+| /etc/openjanus/stream |  ro  | Your nginx `server` blocks for TCP/UDP forwarding.                                   |
+| /etc/letsencrypt      |  rw  | Certificates and the Let's Encrypt account.                                          |
+| /etc/openjanus/ssl    |  rw  | DH parameters.                                                                       |
+| /var/lib/openjanus    |  rw  | State: admin UI sites, peers and accounts, certificate links, status.                |
+| /etc/wireguard        |  rw  | Server keys and one client config per peer (`peers/<name>.conf`).                    |
+| /srv/www              |  ro  | Optional: one folder per static site of the admin UI (site type _Static files_).     |
 
 ## Ports
 
-| Host | Container | Description |
-| :-- | :-: | :-- |
-| 80 | 80 | HTTP: certificate challenges, everything else is redirected to HTTPS |
-| 443 | 443 | HTTPS |
-| 51820 | 51820/udp | WireGuard VPN |
+| Host  | Container | Description                                                          |
+| :---- | :-------: | :------------------------------------------------------------------- |
+| 80    |    80     | HTTP: certificate challenges, everything else is redirected to HTTPS |
+| 443   |    443    | HTTPS                                                                |
+| 51820 | 51820/udp | WireGuard VPN                                                        |
 
 Ports used by stream configs (TCP/UDP forwarding) must be published too.
 
@@ -161,19 +161,19 @@ On every start and reload, OpenJanus tests each file with `nginx -t`. A file tha
 
 Include them from `/usr/local/openjanus/presets/` (1.x configs using `/etc/openjanus/presets/` keep working).
 
-| Preset | Level | What it does |
-| :-- | :-: | :-- |
-| `common.conf` | server | `rate_limit.conf` + `error_pages.conf` |
-| `error_pages.conf` | server | OpenJanus pages for errors nginx produces (400, 401, 403, 404, 40x, 50x). Responses from your app pass through unchanged. |
-| `intercept_5xx.conf` | location | Also replace your app's own 5xx responses with the 50x page |
-| `proxy.conf` | location | `Host`, `X-Real-IP`, `X-Forwarded-*` headers, keep-alive and WebSocket upgrade |
-| `vpn_only.conf` | location | 403 for everyone outside the VPN (10.13.13.0/24) |
-| `get_only.conf` | location | Only GET and HEAD |
-| `rate_limit.conf` | server / location | `NGINX_RATE_LIMIT` requests/s per client IP (default 30), bursts of 60 |
-| `security_headers.conf` | server | Strict headers (CSP `default-src 'none'`, COEP, CORP...). Fits static sites; most apps need a looser CSP. |
-| `hsts_preload.conf` | server | HSTS with `includeSubDomains; preload` |
-| `no_cache.conf` | server / location | `Cache-Control: no-store` |
-| `acme.conf` | server | Certificate challenges, for your own `listen 80` servers |
+| Preset                  |       Level       | What it does                                                                                                              |
+| :---------------------- | :---------------: | :------------------------------------------------------------------------------------------------------------------------ |
+| `common.conf`           |      server       | `rate_limit.conf` + `error_pages.conf`                                                                                    |
+| `error_pages.conf`      |      server       | OpenJanus pages for errors nginx produces (400, 401, 403, 404, 40x, 50x). Responses from your app pass through unchanged. |
+| `intercept_5xx.conf`    |     location      | Also replace your app's own 5xx responses with the 50x page                                                               |
+| `proxy.conf`            |     location      | `Host`, `X-Real-IP`, `X-Forwarded-*` headers, keep-alive and WebSocket upgrade                                            |
+| `vpn_only.conf`         |     location      | 403 for everyone outside the VPN (10.13.13.0/24)                                                                          |
+| `get_only.conf`         |     location      | Only GET and HEAD                                                                                                         |
+| `rate_limit.conf`       | server / location | `NGINX_RATE_LIMIT` requests/s per client IP (default 30), bursts of 60                                                    |
+| `security_headers.conf` |      server       | Strict headers (CSP `default-src 'none'`, COEP, CORP...). Fits static sites; most apps need a looser CSP.                 |
+| `hsts_preload.conf`     |      server       | HSTS with `includeSubDomains; preload`                                                                                    |
+| `no_cache.conf`         | server / location | `Cache-Control: no-store`                                                                                                 |
+| `acme.conf`             |      server       | Certificate challenges, for your own `listen 80` servers                                                                  |
 
 ### Built-in defaults
 
@@ -220,6 +220,7 @@ Set `ADMIN_UI=true` and `ADMIN_DOMAIN=admin.example.com` (with a DNS record), th
 **First sign-in.** The UI is reachable only from the VPN, so connect a device first. Open `https://admin.example.com` and paste the one-time setup token printed in `docker logs openjanus` (valid 24 hours). A new token: `docker exec openjanus openjanus admin setup-token`.
 
 **Security.**
+
 - The UI is VPN only unless `ADMIN_PUBLIC=true`.
 - Sessions use HttpOnly, SameSite=Strict, Secure cookies, and every change needs a custom header (CSRF protection).
 - Passwords are hashed with scrypt; repeated wrong passwords are locked out for 15 minutes.
@@ -248,23 +249,23 @@ docker exec openjanus openjanus admin disable-2fa <username>
 
 Run inside the container: `docker exec openjanus openjanus <command>`.
 
-| Command | Description |
-| :-- | :-- |
-| `reload` | Re-read configs, test them and reload nginx |
-| `apply` | VPN peers, VPN DNS, certificate links and nginx (after any change) |
-| `status` | Everything as JSON: services, configs, certificates, peers |
-| `health` | Exit 0 when every service runs (used by the image's `HEALTHCHECK`) |
-| `certs ensure [--force DOMAIN]` | Request certificates for domains that have none (after a failure OpenJanus waits an hour; `--force` skips the wait) |
-| `certs renew` / `certs list` | Renew due certificates / list them as JSON |
-| `certs show NAME` / `certs reissue DOMAIN` | Certificate details / renew one now, even if not due |
-| `certs revoke NAME` / `certs delete NAME` | Revoke at the CA and delete / delete only (a domain still in use is requested again) |
-| `peers list` / `peers show NAME [--qr]` / `peers sync` | VPN peers |
-| `peers rotate NAME` / `vpn rotate-key` | New keys for a peer / for the server (every client needs its new config) |
-| `settings` / `settings check` | Settings with their value and origin (env, UI, default) / validate settings JSON from stdin |
-| `nginx test` / `nginx dump` / `nginx show ORIGIN` | `nginx -t` as JSON / `nginx -T` / one config file by origin |
-| `versions` | Versions of OpenJanus, OpenResty, certbot, WireGuard, Alpine and Node.js as JSON |
-| `logs openjanus\|nginx\|certbot [LINES]` | Recent log lines |
-| `admin setup-token\|reset-password USER\|disable-2fa USER` | Admin UI account recovery |
+| Command                                                    | Description                                                                                                         |
+| :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------ |
+| `reload`                                                   | Re-read configs, test them and reload nginx                                                                         |
+| `apply`                                                    | VPN peers, VPN DNS, certificate links and nginx (after any change)                                                  |
+| `status`                                                   | Everything as JSON: services, configs, certificates, peers                                                          |
+| `health`                                                   | Exit 0 when every service runs (used by the image's `HEALTHCHECK`)                                                  |
+| `certs ensure [--force DOMAIN]`                            | Request certificates for domains that have none (after a failure OpenJanus waits an hour; `--force` skips the wait) |
+| `certs renew` / `certs list`                               | Renew due certificates / list them as JSON                                                                          |
+| `certs show NAME` / `certs reissue DOMAIN`                 | Certificate details / renew one now, even if not due                                                                |
+| `certs revoke NAME` / `certs delete NAME`                  | Revoke at the CA and delete / delete only (a domain still in use is requested again)                                |
+| `peers list` / `peers show NAME [--qr]` / `peers sync`     | VPN peers                                                                                                           |
+| `peers rotate NAME` / `vpn rotate-key`                     | New keys for a peer / for the server (every client needs its new config)                                            |
+| `settings` / `settings check`                              | Settings with their value and origin (env, UI, default) / validate settings JSON from stdin                         |
+| `nginx test` / `nginx dump` / `nginx show ORIGIN`          | `nginx -t` as JSON / `nginx -T` / one config file by origin                                                         |
+| `versions`                                                 | Versions of OpenJanus, OpenResty, certbot, WireGuard, Alpine and Node.js as JSON                                    |
+| `logs openjanus\|nginx\|certbot [LINES]`                   | Recent log lines                                                                                                    |
+| `admin setup-token\|reset-password USER\|disable-2fa USER` | Admin UI account recovery                                                                                           |
 
 ## Upgrading from 1.x
 
@@ -307,30 +308,30 @@ Install required softwares ([Docker](https://www.docker.com/get-started/) & [Vis
 
 ### Project Structure
 
-| Directory | Description |
-| :-- | :-- |
-| [/container](/container) | The image's engine: `entrypoint.sh`, the `openjanus` command (`bin/`), its modules (`lib/`), nginx config, presets and templates |
-| [/apps/backend](/apps/backend) | Admin UI API (NestJS) |
-| [/apps/frontend](/apps/frontend) | Admin UI (Angular + Spartan UI) |
-| [/apps/pages](/apps/pages) | Welcome and error pages (Angular, prerendered to static HTML in `container/html`) |
-| [/lab](/lab) | Local test lab (Docker Compose + end-to-end checks) |
-| [/scripts](/scripts) | Build, publish and lint scripts |
-| [/examples](/examples) | Configuration examples |
-| [/docs](/docs) | Documents (architecture) |
-| [dependencies.json](/dependencies.json) | Versions of the image's dependencies |
+| Directory                               | Description                                                                                                                      |
+| :-------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| [/container](/container)                | The image's engine: `entrypoint.sh`, the `openjanus` command (`bin/`), its modules (`lib/`), nginx config, presets and templates |
+| [/apps/backend](/apps/backend)          | Admin UI API (NestJS)                                                                                                            |
+| [/apps/frontend](/apps/frontend)        | Admin UI (Angular + Spartan UI)                                                                                                  |
+| [/apps/pages](/apps/pages)              | Welcome and error pages (Angular, prerendered to static HTML in `container/html`)                                                |
+| [/lab](/lab)                            | Local test lab (Docker Compose + end-to-end checks)                                                                              |
+| [/scripts](/scripts)                    | Build, publish and lint scripts                                                                                                  |
+| [/examples](/examples)                  | Configuration examples                                                                                                           |
+| [/docs](/docs)                          | Documents (architecture)                                                                                                         |
+| [dependencies.json](/dependencies.json) | Versions of the image's dependencies                                                                                             |
 
 ### Commands
 
-| Command | Description |
-| :-- | :-- |
-| `pnpm install` | Install everything (root, backend, frontend) |
-| `pnpm build` | Build the image for this machine (`openjanus:dev`) |
-| `pnpm lab:up` / `pnpm lab:test` | Local test lab (see above) |
-| `pnpm dev` | Admin UI with live reload: API on :8090 driving the lab's engine, UI on http://localhost:4300 (copy `apps/backend/.env.example` to `.env`, run `pnpm lab:up` first) |
-| `pnpm test` | Backend unit tests |
-| `pnpm lint` | Backend, frontend and shell (ShellCheck) linters |
-| `pnpm serve` | Error pages with live reload (http://localhost:8961) |
-| `pnpm build:pages` | Build the error pages |
+| Command                         | Description                                                                                                                                                         |
+| :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm install`                  | Install everything (root, backend, frontend)                                                                                                                        |
+| `pnpm build`                    | Build the image for this machine (`openjanus:dev`)                                                                                                                  |
+| `pnpm lab:up` / `pnpm lab:test` | Local test lab (see above)                                                                                                                                          |
+| `pnpm dev`                      | Admin UI with live reload: API on :8090 driving the lab's engine, UI on http://localhost:4300 (copy `apps/backend/.env.example` to `.env`, run `pnpm lab:up` first) |
+| `pnpm test`                     | Backend unit tests                                                                                                                                                  |
+| `pnpm lint`                     | Backend, frontend and shell (ShellCheck) linters                                                                                                                    |
+| `pnpm serve`                    | Error pages with live reload (http://localhost:8961)                                                                                                                |
+| `pnpm build:pages`              | Build the error pages                                                                                                                                               |
 
 ### Scripts
 

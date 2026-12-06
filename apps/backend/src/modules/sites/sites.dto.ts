@@ -23,11 +23,15 @@ import {
 } from 'class-validator';
 
 // Same patterns as container/lib/site.jq (the engine checks again before nginx sees anything)
-export const DOMAIN_RE = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/;
-export const UPSTREAM_RE = /^https?:\/\/[A-Za-z0-9]([A-Za-z0-9.-]{0,252})(:[0-9]{1,5})?$/;
-export const REDIRECT_RE = /^https?:\/\/[A-Za-z0-9]([A-Za-z0-9.-]{0,252})(:[0-9]{1,5})?(\/[A-Za-z0-9._~/%&=+-]*)?$/;
+export const DOMAIN_RE =
+  /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/;
+export const UPSTREAM_RE =
+  /^https?:\/\/[A-Za-z0-9]([A-Za-z0-9.-]{0,252})(:[0-9]{1,5})?$/;
+export const REDIRECT_RE =
+  /^https?:\/\/[A-Za-z0-9]([A-Za-z0-9.-]{0,252})(:[0-9]{1,5})?(\/[A-Za-z0-9._~/%&=+-]*)?$/;
 export const HOSTPORT_RE = /^[A-Za-z0-9]([A-Za-z0-9.-]{0,252}):[0-9]{1,5}$/;
-export const CIDR_RE = /^([0-9]{1,3}(\.[0-9]{1,3}){3}|[0-9a-fA-F:]{2,39})(\/[0-9]{1,3})?$/;
+export const CIDR_RE =
+  /^([0-9]{1,3}(\.[0-9]{1,3}){3}|[0-9a-fA-F:]{2,39})(\/[0-9]{1,3})?$/;
 export const SIZE_RE = /^[0-9]{1,5}[kmgKMG]?$/;
 export const HEADER_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9-]{0,63}$/;
 /** Printable ASCII without " \ $ (written inside double quotes in nginx) */
@@ -37,7 +41,15 @@ export const PATH_RE = /^\/[A-Za-z0-9._~/-]{0,200}$/;
 export const FOLDER_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 export const USER_RE = /^[A-Za-z0-9._-]{1,64}$/;
 /** Headers nginx manages itself (site.jq refuses them too) */
-export const RESERVED_HEADERS = ['content-length', 'transfer-encoding', 'connection', 'upgrade', 'keep-alive', 'te', 'trailer'];
+export const RESERVED_HEADERS = [
+  'content-length',
+  'transfer-encoding',
+  'connection',
+  'upgrade',
+  'keep-alive',
+  'te',
+  'trailer',
+];
 
 export const SITE_TYPES = ['proxy', 'redirect', 'static', 'stream'] as const;
 export const ACCESS = ['public', 'vpn', 'allowlist'] as const;
@@ -112,7 +124,8 @@ export interface Site {
 @ValidatorConstraint({ name: 'upstream' })
 class UpstreamRule implements ValidatorConstraintInterface {
   validate(value: unknown, args: ValidationArguments) {
-    const re = (args.object as SiteDto).type === 'stream' ? HOSTPORT_RE : UPSTREAM_RE;
+    const re =
+      (args.object as SiteDto).type === 'stream' ? HOSTPORT_RE : UPSTREAM_RE;
     return typeof value === 'string' && value.length <= 300 && re.test(value);
   }
 
@@ -127,7 +140,10 @@ class UpstreamRule implements ValidatorConstraintInterface {
 @ValidatorConstraint({ name: 'notReserved' })
 class NotReservedHeader implements ValidatorConstraintInterface {
   validate(value: unknown) {
-    return typeof value === 'string' && !RESERVED_HEADERS.includes(value.toLowerCase());
+    return (
+      typeof value === 'string' &&
+      !RESERVED_HEADERS.includes(value.toLowerCase())
+    );
   }
 
   defaultMessage() {
@@ -135,19 +151,27 @@ class NotReservedHeader implements ValidatorConstraintInterface {
   }
 }
 
-const lower = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value);
-const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
+const lower = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim().toLowerCase() : value;
+const trim = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
 const lowerAll = ({ value }: { value: unknown }) =>
-  Array.isArray(value) ? value.map((v) => (typeof v === 'string' ? v.trim().toLowerCase() : v)) : value;
+  Array.isArray(value)
+    ? value.map((v) => (typeof v === 'string' ? v.trim().toLowerCase() : v))
+    : value;
 
 export class HeaderDto {
   @Transform(trim)
-  @Matches(HEADER_NAME_RE, { message: 'header names are letters, digits and -' })
+  @Matches(HEADER_NAME_RE, {
+    message: 'header names are letters, digits and -',
+  })
   @Validate(NotReservedHeader)
   name: string;
 
   @Transform(trim)
-  @Matches(HEADER_VALUE_RE, { message: 'header values are printable text without " \\ or $' })
+  @Matches(HEADER_VALUE_RE, {
+    message: 'header values are printable text without " \\ or $',
+  })
   value: string;
 }
 
@@ -158,7 +182,9 @@ export class RouteDto {
   path: string;
 
   @Transform(trim)
-  @Matches(UPSTREAM_RE, { message: 'route upstreams are http(s)://host[:port], without a path' })
+  @Matches(UPSTREAM_RE, {
+    message: 'route upstreams are http(s)://host[:port], without a path',
+  })
   upstream: string;
 
   @IsOptional()
@@ -172,7 +198,9 @@ export class RouteDto {
 
 export class AuthUserDto {
   @Transform(trim)
-  @Matches(USER_RE, { message: 'user names are letters, digits, . _ - (up to 64)' })
+  @Matches(USER_RE, {
+    message: 'user names are letters, digits, . _ - (up to 64)',
+  })
   username: string;
 
   /** Empty when editing keeps the current password */
@@ -199,7 +227,10 @@ export class SiteDto {
 
   @ValidateIf((o: SiteDto) => o.type !== 'stream')
   @Transform(lower)
-  @Matches(DOMAIN_RE, { message: 'domain must be a host name like app.example.com (no wildcard, port or path)' })
+  @Matches(DOMAIN_RE, {
+    message:
+      'domain must be a host name like app.example.com (no wildcard, port or path)',
+  })
   @MaxLength(253)
   domain?: string;
 
@@ -207,7 +238,10 @@ export class SiteDto {
   @Transform(lowerAll)
   @IsArray()
   @ArrayMaxSize(20)
-  @Matches(DOMAIN_RE, { each: true, message: 'aliases must be host names like www.example.com' })
+  @Matches(DOMAIN_RE, {
+    each: true,
+    message: 'aliases must be host names like www.example.com',
+  })
   aliases?: string[];
 
   @ValidateIf((o: SiteDto) => o.type === 'proxy' || o.type === 'stream')
@@ -217,7 +251,9 @@ export class SiteDto {
 
   @ValidateIf((o: SiteDto) => o.type === 'redirect')
   @Transform(trim)
-  @Matches(REDIRECT_RE, { message: 'redirect_to must be an http(s) URL (no $ or quotes)' })
+  @Matches(REDIRECT_RE, {
+    message: 'redirect_to must be an http(s) URL (no $ or quotes)',
+  })
   redirect_to?: string;
 
   @IsOptional()
@@ -230,7 +266,10 @@ export class SiteDto {
 
   @ValidateIf((o: SiteDto) => o.type === 'static')
   @Transform(trim)
-  @Matches(FOLDER_RE, { message: 'folder must be a folder name under /srv/www (letters, digits, . _ -)' })
+  @Matches(FOLDER_RE, {
+    message:
+      'folder must be a folder name under /srv/www (letters, digits, . _ -)',
+  })
   root?: string;
 
   @IsOptional()
@@ -257,13 +296,19 @@ export class SiteDto {
   @ValidateIf((o: SiteDto) => o.access === 'allowlist')
   @IsArray()
   @ArrayMaxSize(100)
-  @Matches(CIDR_RE, { each: true, message: 'allow entries must be IPs or CIDR ranges' })
+  @Matches(CIDR_RE, {
+    each: true,
+    message: 'allow entries must be IPs or CIDR ranges',
+  })
   allow?: string[];
 
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(100)
-  @Matches(CIDR_RE, { each: true, message: 'blocked entries must be IPs or CIDR ranges' })
+  @Matches(CIDR_RE, {
+    each: true,
+    message: 'blocked entries must be IPs or CIDR ranges',
+  })
   deny?: string[];
 
   @IsOptional()
@@ -324,7 +369,10 @@ export class SiteDto {
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(50)
-  @Matches(HIDE_HEADER_RE, { each: true, message: 'hidden headers are names (a trailing * matches a prefix)' })
+  @Matches(HIDE_HEADER_RE, {
+    each: true,
+    message: 'hidden headers are names (a trailing * matches a prefix)',
+  })
   hide_headers?: string[];
 
   @IsOptional()
@@ -358,5 +406,9 @@ export interface SiteView extends Omit<Site, 'basic_auth'> {
   /** applied = live; skipped = nginx refused it (see error); pending = certificate not issued yet; disabled */
   state: 'applied' | 'skipped' | 'pending' | 'invalid' | 'disabled';
   error: string | null;
-  certificate: { status: string; not_after: string | null; last_error: string | null } | null;
+  certificate: {
+    status: string;
+    not_after: string | null;
+    last_error: string | null;
+  } | null;
 }

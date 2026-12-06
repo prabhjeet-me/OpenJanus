@@ -12,7 +12,9 @@ import { UsersService } from './modules/users/users.service.js';
  */
 async function main() {
   const [command, username] = process.argv.slice(2);
-  const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error'] });
+  const app = await NestFactory.createApplicationContext(AppModule, {
+    logger: ['error'],
+  });
   const users = app.get(UsersService);
   const audit = app.get(AuditService);
   try {
@@ -21,7 +23,9 @@ async function main() {
       return;
     }
     if (command !== 'reset-password' && command !== 'disable-2fa') {
-      console.error('Usage: openjanus admin setup-token | reset-password USER | disable-2fa USER');
+      console.error(
+        'Usage: openjanus admin setup-token | reset-password USER | disable-2fa USER',
+      );
       process.exitCode = 2;
       return;
     }
@@ -34,7 +38,12 @@ async function main() {
     if (command === 'reset-password') {
       const password = randomBytes(12).toString('base64url');
       await users.setPassword(account.id, password);
-      await audit.log('admin.password_reset', account.username, undefined, 'cli');
+      await audit.log(
+        'admin.password_reset',
+        account.username,
+        undefined,
+        'cli',
+      );
       console.log(`New password for ${account.username}: ${password}`);
     } else {
       await users.modify(account.id, (a) => {

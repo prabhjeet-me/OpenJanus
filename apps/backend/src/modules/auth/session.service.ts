@@ -60,7 +60,10 @@ export class SessionService implements OnModuleInit {
     }
   }
 
-  cookieOptions(maxAgeMs?: number, sameSite: 'strict' | 'lax' = 'strict'): CookieOptions {
+  cookieOptions(
+    maxAgeMs?: number,
+    sameSite: 'strict' | 'lax' = 'strict',
+  ): CookieOptions {
     return {
       httpOnly: true,
       secure: this._config.get('ADMIN_COOKIE_SECURE', { infer: true }),
@@ -74,9 +77,18 @@ export class SessionService implements OnModuleInit {
   async start(res: Response, user: SessionUser) {
     const hours = this._config.get('ADMIN_SESSION_HOURS', { infer: true });
     let ver = 0;
-    if (user.kind === 'local') ver = (await this._users.byId(user.id))?.session_version ?? 0;
-    const payload: SessionPayload = { ...user, ver, exp: Math.floor(Date.now() / 1000) + hours * 3600 };
-    res.cookie(SESSION_COOKIE, this.sign(payload), this.cookieOptions(hours * 3600_000));
+    if (user.kind === 'local')
+      ver = (await this._users.byId(user.id))?.session_version ?? 0;
+    const payload: SessionPayload = {
+      ...user,
+      ver,
+      exp: Math.floor(Date.now() / 1000) + hours * 3600,
+    };
+    res.cookie(
+      SESSION_COOKIE,
+      this.sign(payload),
+      this.cookieOptions(hours * 3600_000),
+    );
   }
 
   end(res: Response) {

@@ -17,7 +17,9 @@ await copyFile(new URL('index.css', browser), new URL('_openjanus/css/index.css'
 
 for (const route of Object.keys(routes)) {
   const name = route.slice(1);
-  const html = (await readFile(new URL(name ? `${name}/index.html` : 'index.html', browser), 'utf8'))
+  const html = (
+    await readFile(new URL(name ? `${name}/index.html` : 'index.html', browser), 'utf8')
+  )
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>\s*/g, '')
     .replace(/<link rel="modulepreload"[^>]*>/g, '')
     .replace('href="index.css"', 'href="/_openjanus/css/index.css"')

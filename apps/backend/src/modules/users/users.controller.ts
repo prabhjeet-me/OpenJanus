@@ -1,10 +1,30 @@
-import { Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  ConflictException,
+  Controller,
+  Delete,
+  ForbiddenException,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+} from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { SessionUser } from '../../common/dtos/session.dto.js';
 import { AuditService } from '../audit/audit.service.js';
-import { newTotpSecret, totpUrl, verifyPassword, verifyTotp } from '../auth/crypto.js';
+import {
+  newTotpSecret,
+  totpUrl,
+  verifyPassword,
+  verifyTotp,
+} from '../auth/crypto.js';
 import { QrService } from './qr.service.js';
-import { ChangePasswordDto, CreateAdminDto, PasswordConfirmDto, TotpCodeDto } from './users.dto.js';
+import {
+  ChangePasswordDto,
+  CreateAdminDto,
+  PasswordConfirmDto,
+  TotpCodeDto,
+} from './users.dto.js';
 import { toView, UsersService } from './users.service.js';
 
 /** Local admin accounts */
@@ -32,7 +52,8 @@ export class AdminsController {
   @Delete(':id')
   @HttpCode(204)
   async remove(@Param('id') id: string) {
-    if (this._cls.get<SessionUser>('user').id === id) throw new ConflictException('You cannot remove your own account');
+    if (this._cls.get<SessionUser>('user').id === id)
+      throw new ConflictException('You cannot remove your own account');
     const account = await this._users.remove(id);
     await this._audit.log('admin.removed', account.username);
   }
@@ -51,7 +72,10 @@ export class AccountController {
   /** Local account of this session (SSO users have none) */
   private async account() {
     const user = this._cls.get<SessionUser>('user');
-    if (user.kind !== 'local') throw new ForbiddenException('Single sign-on accounts are managed by your identity provider');
+    if (user.kind !== 'local')
+      throw new ForbiddenException(
+        'Single sign-on accounts are managed by your identity provider',
+      );
     const account = await this._users.byId(user.id);
     if (!account) throw new ForbiddenException('Account not found');
     return account;
@@ -62,7 +86,8 @@ export class AccountController {
   @HttpCode(204)
   async password(@Body() dto: ChangePasswordDto) {
     const account = await this.account();
-    if (!(await verifyPassword(dto.current, account.password_hash))) throw new ForbiddenException('Current password is wrong');
+    if (!(await verifyPassword(dto.current, account.password_hash)))
+      throw new ForbiddenException('Current password is wrong');
     await this._users.setPassword(account.id, dto.password);
     await this._audit.log('account.password_changed', account.username);
   }
@@ -84,7 +109,9 @@ export class AccountController {
   async enable2fa(@Body() dto: TotpCodeDto) {
     const account = await this.account();
     if (!account.totp_pending || !verifyTotp(account.totp_pending, dto.code)) {
-      throw new ForbiddenException('Code does not match. Check the time on your phone and try again.');
+      throw new ForbiddenException(
+        'Code does not match. Check the time on your phone and try again.',
+      );
     }
     await this._users.modify(account.id, (a) => {
       a.totp_secret = a.totp_pending;
@@ -97,7 +124,8 @@ export class AccountController {
   @HttpCode(204)
   async disable2fa(@Body() dto: PasswordConfirmDto) {
     const account = await this.account();
-    if (!(await verifyPassword(dto.password, account.password_hash))) throw new ForbiddenException('Password is wrong');
+    if (!(await verifyPassword(dto.password, account.password_hash)))
+      throw new ForbiddenException('Password is wrong');
     await this._users.modify(account.id, (a) => {
       a.totp_secret = null;
       a.totp_pending = null;

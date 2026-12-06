@@ -1,4 +1,7 @@
-<app-page-header title="Logs & activity" description="Recent engine, nginx and certbot logs, and the admin audit trail.">
+<app-page-header
+  title="Logs & activity"
+  description="Recent engine, nginx and certbot logs, and the admin audit trail."
+>
   <button hlmBtn variant="outline" (click)="load()" [disabled]="loading()">
     <ng-icon name="lucideRefreshCw" [class.animate-spin]="loading()" /> Refresh
   </button>
@@ -19,27 +22,43 @@
           <div hlmTableContainer>
             <table hlmTable>
               <thead hlmTHead>
-                <tr hlmTr><th hlmTh>When</th><th hlmTh>Who</th><th hlmTh>What</th><th hlmTh class="hidden md:table-cell">Details</th></tr>
+                <tr hlmTr>
+                  <th hlmTh>When</th>
+                  <th hlmTh>Who</th>
+                  <th hlmTh>What</th>
+                  <th hlmTh class="hidden md:table-cell">Details</th>
+                </tr>
               </thead>
               <tbody hlmTBody>
                 @for (e of audit(); track $index) {
                   <tr hlmTr>
                     <td hlmTd class="whitespace-nowrap">{{ e.at | date: 'medium' }}</td>
                     <td hlmTd>{{ e.actor }}</td>
-                    <td hlmTd><span class="font-mono text-xs">{{ e.action }}</span> {{ e.target }}</td>
-                    <td hlmTd class="text-muted-foreground hidden max-w-96 truncate font-mono text-xs md:table-cell">
+                    <td hlmTd>
+                      <span class="font-mono text-xs">{{ e.action }}</span> {{ e.target }}
+                    </td>
+                    <td
+                      hlmTd
+                      class="text-muted-foreground hidden max-w-96 truncate font-mono text-xs md:table-cell"
+                    >
                       {{ e.details ? (e.details | json) : '' }}
                     </td>
                   </tr>
                 } @empty {
-                  <tr hlmTr><td hlmTd colspan="4" class="text-muted-foreground py-8 text-center">Nothing recorded yet</td></tr>
+                  <tr hlmTr>
+                    <td hlmTd colspan="4" class="text-muted-foreground py-8 text-center">
+                      Nothing recorded yet
+                    </td>
+                  </tr>
                 }
               </tbody>
             </table>
           </div>
         </section>
       } @else {
-        <pre class="bg-muted max-h-[65vh] overflow-auto rounded-xl p-4 text-xs leading-relaxed">@for (line of lines(); track $index) {<span class="block" [class]="level(line)">{{ line }}</span>} @empty {<span class="text-muted-foreground">Empty</span>}</pre>
+        <pre
+          class="bg-muted max-h-[65vh] overflow-auto rounded-xl p-4 text-xs leading-relaxed"
+        >@for (line of lines(); track $index) {<span class="block" [class]="level(line)">{{ line }}</span>} @empty {<span class="text-muted-foreground">Empty</span>}</pre>
       }
     </div>
   }

@@ -1,4 +1,7 @@
-<app-page-header title="Raw nginx" description="Your own nginx files, for anything the site form can't express. Tested with nginx -t before they go live.">
+<app-page-header
+  title="Raw nginx"
+  description="Your own nginx files, for anything the site form can't express. Tested with nginx -t before they go live."
+>
   @if (enabled()) {
     <button hlmBtn (click)="open()"><ng-icon name="lucidePlus" /> File</button>
   }
@@ -7,16 +10,20 @@
 @if (enabled() === false) {
   <section hlmCard class="animate-page">
     <div hlmCardHeader>
-      <h3 hlmCardTitle class="flex items-center gap-2"><ng-icon name="lucideTriangleAlert" /> Raw files are off</h3>
+      <h3 hlmCardTitle class="flex items-center gap-2">
+        <ng-icon name="lucideTriangleAlert" /> Raw files are off
+      </h3>
       <p hlmCardDescription>
-        nginx runs its configuration as root and can run Lua, so a raw file can do anything in the container. That is why the operator has to allow it.
+        nginx runs its configuration as root and can run Lua, so a raw file can do anything in the
+        container. That is why the operator has to allow it.
       </p>
     </div>
     <div hlmCardContent class="grid gap-2 text-sm">
       <p>To allow raw files, set this on the container and recreate it:</p>
       <pre class="bg-muted w-fit rounded-md p-3 font-mono text-xs">ADMIN_RAW_CONFIG: "true"</pre>
       <p class="text-muted-foreground">
-        Without it, sites (with headers, routes, passwords, static files...) and hand-written files in /etc/openjanus/conf cover most needs.
+        Without it, sites (with headers, routes, passwords, static files...) and hand-written files
+        in /etc/openjanus/conf cover most needs.
       </p>
     </div>
   </section>
@@ -26,9 +33,19 @@
       <div hlmCardHeader class="pt-6"><h3 hlmCardTitle>Files</h3></div>
       <ul class="grid pb-2">
         @for (f of files(); track f.kind + f.name) {
-          <li class="flex items-center gap-2 px-4 py-2" [class.bg-muted]="current()?.name === f.name && current()?.kind === f.kind">
-            <button class="min-w-0 flex-1 truncate text-left font-mono text-sm hover:underline" (click)="open(f)">{{ f.kind }}/{{ f.name }}</button>
-            <span hlmBadge [variant]="f.applied ? 'default' : 'destructive'">{{ f.applied ? 'Live' : 'Skipped' }}</span>
+          <li
+            class="flex items-center gap-2 px-4 py-2"
+            [class.bg-muted]="current()?.name === f.name && current()?.kind === f.kind"
+          >
+            <button
+              class="min-w-0 flex-1 truncate text-left font-mono text-sm hover:underline"
+              (click)="open(f)"
+            >
+              {{ f.kind }}/{{ f.name }}
+            </button>
+            <span hlmBadge [variant]="f.applied ? 'default' : 'destructive'">{{
+              f.applied ? 'Live' : 'Skipped'
+            }}</span>
           </li>
         } @empty {
           <li class="text-muted-foreground px-4 py-2 text-sm">No files yet</li>
@@ -43,22 +60,39 @@
             <hlm-field>
               <span hlmFieldLabel id="raw-kind-label">Context</span>
               <hlm-select formControlName="kind" [itemToString]="kindLabel">
-                <hlm-select-trigger class="w-full" aria-labelledby="raw-kind-label"><hlm-select-value /></hlm-select-trigger>
+                <hlm-select-trigger class="w-full" aria-labelledby="raw-kind-label"
+                  ><hlm-select-value
+                /></hlm-select-trigger>
                 <hlm-select-content *hlmSelectPortal>
-                  <hlm-select-item value="conf">{{ kindLabel('conf') }}</hlm-select-item>
-                  <hlm-select-item value="stream">{{ kindLabel('stream') }}</hlm-select-item>
+                  <hlm-select-group>
+                    <hlm-select-item value="conf">{{ kindLabel('conf') }}</hlm-select-item>
+                    <hlm-select-item value="stream">{{ kindLabel('stream') }}</hlm-select-item>
+                  </hlm-select-group>
                 </hlm-select-content>
               </hlm-select>
             </hlm-field>
             <hlm-field>
               <label hlmFieldLabel for="raw-name">Name</label>
-              <input hlmInput id="raw-name" formControlName="name" placeholder="my-app" autocomplete="off" />
+              <input
+                hlmInput
+                id="raw-name"
+                formControlName="name"
+                placeholder="my-app"
+                autocomplete="off"
+              />
               <hlm-field-error>Lowercase letters, digits, _ and - (up to 48)</hlm-field-error>
             </hlm-field>
           </div>
           <hlm-field>
             <label hlmFieldLabel for="raw-content">nginx configuration</label>
-            <textarea hlmTextarea id="raw-content" rows="20" spellcheck="false" class="font-mono text-xs" formControlName="content"></textarea>
+            <textarea
+              hlmTextarea
+              id="raw-content"
+              rows="20"
+              spellcheck="false"
+              class="font-mono text-xs"
+              formControlName="content"
+            ></textarea>
           </hlm-field>
           @if (current(); as c) {
             @if (c.error) {
@@ -67,17 +101,30 @@
           }
           <div class="flex flex-wrap justify-between gap-2">
             @if (current(); as c) {
-              <button hlmBtn type="button" variant="outline" class="text-destructive" (click)="remove(c)"><ng-icon name="lucideTrash2" /> Delete</button>
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                class="text-destructive"
+                (click)="remove(c)"
+              >
+                <ng-icon name="lucideTrash2" /> Delete
+              </button>
             } @else {
               <span></span>
             }
             <div class="flex gap-2">
-              <button hlmBtn type="button" variant="outline" (click)="editing.set(false)">Close</button>
-              <button hlmBtn type="submit" [disabled]="saving()">{{ saving() ? 'Testing…' : 'Save and apply' }}</button>
+              <button hlmBtn type="button" variant="outline" (click)="editing.set(false)">
+                Close
+              </button>
+              <button hlmBtn type="submit" [disabled]="saving()">
+                {{ saving() ? 'Testing…' : 'Save and apply' }}
+              </button>
             </div>
           </div>
           <p class="text-muted-foreground text-xs">
-            Certificates: add the domain on the Certificates page, then use /var/lib/openjanus/certs/&lt;domain&gt;/. Presets are in /usr/local/openjanus/presets.
+            Certificates: add the domain on the Certificates page, then use
+            /var/lib/openjanus/certs/&lt;domain&gt;/. Presets are in /usr/local/openjanus/presets.
           </p>
         </form>
       </section>

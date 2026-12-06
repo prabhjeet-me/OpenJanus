@@ -18,12 +18,17 @@ export class LogsService {
   private readonly _http = inject(HttpClient);
 
   lines(name: LogName, lines = 300) {
-    return this._http.get<{ name: string; lines: string[] }>(`${environment.apiBaseUrl}/logs/${name}`, {
-      params: new HttpParams().set('lines', lines),
-    });
+    return this._http.get<{ name: string; lines: string[] }>(
+      `${environment.apiBaseUrl}/logs/${name}`,
+      {
+        params: new HttpParams().set('lines', lines),
+      },
+    );
   }
 
   audit(limit = 200) {
-    return this._http.get<AuditEntry[]>(`${environment.apiBaseUrl}/audit`, { params: new HttpParams().set('limit', limit) });
+    return this._http.get<AuditEntry[]>(`${environment.apiBaseUrl}/audit`, {
+      params: new HttpParams().set('limit', limit),
+    });
   }
 }

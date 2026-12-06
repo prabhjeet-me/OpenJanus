@@ -1,7 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomBytes } from 'node:crypto';
-import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { EnvironmentVariables } from '../../common/environment/environment.validator.js';
 
@@ -15,7 +22,9 @@ import { EnvironmentVariables } from '../../common/environment/environment.valid
 export class StateService {
   private readonly _queues = new Map<string, Promise<unknown>>();
 
-  constructor(private readonly _config: ConfigService<EnvironmentVariables, true>) {}
+  constructor(
+    private readonly _config: ConfigService<EnvironmentVariables, true>,
+  ) {}
 
   /** Absolute path of a file under OJ_VAR_DIR, e.g. path('state', 'sites.json') */
   path(...parts: string[]) {
@@ -36,10 +45,11 @@ export class StateService {
   async write(file: string, data: unknown, secret = false) {
     await mkdir(dirname(file), { recursive: true, mode: 0o700 });
     const tmp = `${file}.${randomBytes(4).toString('hex')}.tmp`;
-    await writeFile(tmp, JSON.stringify(data, null, 2) + '\n', { mode: secret ? 0o600 : 0o644 });
+    await writeFile(tmp, JSON.stringify(data, null, 2) + '\n', {
+      mode: secret ? 0o600 : 0o644,
+    });
     await rename(tmp, file);
   }
-
 
   /** Writes text atomically (raw nginx files) */
   async writeText(file: string, text: string) {
@@ -77,7 +87,12 @@ export class StateService {
    * Read-modify-write under a per-file queue. `change` gets the current value
    * and returns the new one plus a result for the caller.
    */
-  update<T, R>(file: string, fallback: T, change: (current: T) => Promise<[T, R]> | [T, R], secret = false): Promise<R> {
+  update<T, R>(
+    file: string,
+    fallback: T,
+    change: (current: T) => Promise<[T, R]> | [T, R],
+    secret = false,
+  ): Promise<R> {
     const previous = this._queues.get(file) ?? Promise.resolve();
     const next = previous.then(async () => {
       const [value, result] = await change(await this.read(file, fallback));

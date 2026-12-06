@@ -1,5 +1,10 @@
-<app-page-header title="Configuration" description="Certificates, VPN and nginx defaults. Applied as soon as you save; no restart needed.">
-  <button hlmBtn (click)="save()" [disabled]="saving() || !data()">{{ saving() ? 'Applying…' : 'Save' }}</button>
+<app-page-header
+  title="Configuration"
+  description="Certificates, VPN and nginx defaults. Applied as soon as you save; no restart needed."
+>
+  <button hlmBtn (click)="save()" [disabled]="saving() || !data()">
+    {{ saving() ? 'Applying…' : 'Save' }}
+  </button>
 </app-page-header>
 
 @if (errors().length) {
@@ -26,9 +31,16 @@
             @if (setting(f.name); as s) {
               <div class="grid gap-1.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <label class="text-sm font-medium" [attr.for]="'set-' + f.name">{{ f.label }}</label>
+                  <label class="text-sm font-medium" [attr.for]="'set-' + f.name">{{
+                    f.label
+                  }}</label>
                   @if (s.locked) {
-                    <span hlmBadge variant="outline" [title]="'Set by ' + f.name + ' in the container environment'">env · {{ f.name }}</span>
+                    <span
+                      hlmBadge
+                      variant="outline"
+                      [title]="'Set by ' + f.name + ' in the container environment'"
+                      >env · {{ f.name }}</span
+                    >
                   } @else if (s.source === 'default') {
                     <span class="text-muted-foreground text-xs">default</span>
                   }
@@ -44,11 +56,15 @@
                   }
                   @case ('select') {
                     <hlm-select [formControlName]="f.name" [itemToString]="optionLabel(f)">
-                      <hlm-select-trigger class="w-full" [id]="'set-' + f.name"><hlm-select-value /></hlm-select-trigger>
+                      <hlm-select-trigger class="w-full" [id]="'set-' + f.name"
+                        ><hlm-select-value
+                      /></hlm-select-trigger>
                       <hlm-select-content *hlmSelectPortal>
-                        @for (o of f.options; track o.value) {
-                          <hlm-select-item [value]="o.value">{{ o.label }}</hlm-select-item>
-                        }
+                        <hlm-select-group>
+                          @for (o of f.options; track o.value) {
+                            <hlm-select-item [value]="o.value">{{ o.label }}</hlm-select-item>
+                          }
+                        </hlm-select-group>
                       </hlm-select-content>
                     </hlm-select>
                   }
@@ -72,7 +88,8 @@
     }
   </form>
   <p class="text-muted-foreground mt-4 text-xs">
-    Values set in the container's environment (docker-compose) are locked here: remove them there to manage them from this page. Domains (CB_DOMAINS), WG_PEERS, the
-    admin UI and raw nginx files (ADMIN_RAW_CONFIG) stay environment only.
+    Values set in the container's environment (docker-compose) are locked here: remove them there to
+    manage them from this page. Domains (CB_DOMAINS), WG_PEERS, the admin UI and raw nginx files
+    (ADMIN_RAW_CONFIG) stay environment only.
   </p>
 }

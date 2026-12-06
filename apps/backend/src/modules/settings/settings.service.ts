@@ -37,18 +37,32 @@ export class SettingsService {
       const value = String(values[s.name] ?? '').trim();
       if (value && value !== s.default) next[s.name] = value;
     }
-    const unknown = Object.keys(values).filter((k) => !editable.some((s) => s.name === k) && String(values[k] ?? '') !== current.settings.find((s) => s.name === k)?.value);
-    if (unknown.length) throw new BadRequestException(`${unknown.join(', ')}: unknown or set by the environment`);
+    const unknown = Object.keys(values).filter(
+      (k) =>
+        !editable.some((s) => s.name === k) &&
+        String(values[k] ?? '') !==
+          current.settings.find((s) => s.name === k)?.value,
+    );
+    if (unknown.length)
+      throw new BadRequestException(
+        `${unknown.join(', ')}: unknown or set by the environment`,
+      );
 
     const check = await this._engine.checkSettings(next);
     // The engine checks a missing VPN_ENDPOINT too (a VPN-only admin UI would be locked out)
-    if (check.errors.length) throw new BadRequestException(check.errors.map((e) => (e.name ? `${e.name}: ${e.error}` : e.error)));
+    if (check.errors.length)
+      throw new BadRequestException(
+        check.errors.map((e) => (e.name ? `${e.name}: ${e.error}` : e.error)),
+      );
 
-    const changed = editable.filter((s) => (next[s.name] ?? s.default) !== s.value).map((s) => s.name);
+    const changed = editable
+      .filter((s) => (next[s.name] ?? s.default) !== s.value)
+      .map((s) => s.name);
     await this._state.write(this.file, next);
     await this._engine.apply();
     // A new email / CA / key type: request what is still missing
-    if (changed.some((n) => n.startsWith('CB_'))) await this._engine.ensureCertificates();
+    if (changed.some((n) => n.startsWith('CB_')))
+      await this._engine.ensureCertificates();
     await this._audit.log('settings.updated', null, { changed });
     return this._engine.settings();
   }

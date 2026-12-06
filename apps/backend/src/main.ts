@@ -20,7 +20,16 @@ async function bootstrap() {
   app.disable('x-powered-by');
   app.setGlobalPrefix('api');
   app.use(cookieParser());
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
-  await app.listen(config.get('ADMIN_PORT', { infer: true }), config.get('ADMIN_HOST', { infer: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+  await app.listen(
+    config.get('ADMIN_PORT', { infer: true }),
+    config.get('ADMIN_HOST', { infer: true }),
+  );
 }
 await bootstrap();
