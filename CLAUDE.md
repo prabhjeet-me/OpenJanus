@@ -64,3 +64,7 @@ OpenJanus: one Docker image with OpenResty (nginx), automatic Let's Encrypt cert
 - `rewrite ... break` skips every later rewrite-module directive in the location, `set` included: set variables before it.
 - nginx reopens `/dev/stderr` (`error_log`): with Node's socket stdio that fails, so engine commands capture nginx output (`out=$(...)`) before printing it.
 - The devcontainer's Docker socket proxy (socat, 0.5 s half-close timeout) drops `docker exec`/`run` output arriving after stdin closes: keep stdin open (`< <(sleep 300)`) or use `-t` when running lab commands from the devcontainer.
+
+## Commits
+
+- Never add a `Co-Authored-By: Claude` trailer or any other AI attribution to commit messages or pull request descriptions.
