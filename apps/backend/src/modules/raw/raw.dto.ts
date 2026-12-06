@@ -10,7 +10,9 @@ export class RawParamsDto {
   @IsIn(RAW_KINDS)
   kind: RawKind;
 
-  @Matches(RAW_NAME_RE, { message: 'names are lowercase letters, digits, _ and - (up to 48)' })
+  @Matches(RAW_NAME_RE, {
+    message: 'names are lowercase letters, digits, _ and - (up to 48)',
+  })
   name: string;
 }
 

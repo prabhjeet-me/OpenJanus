@@ -1,0 +1,3 @@
+# Generated files: release-please writes the changelog, pnpm the lockfile
+CHANGELOG.md
+pnpm-lock.yaml

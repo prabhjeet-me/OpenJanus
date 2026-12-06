@@ -1,4 +1,12 @@
-import { base32Decode, base32Encode, hashPassword, hotp, matchTotp, verifyPassword, verifyTotp } from './crypto.js';
+import {
+  base32Decode,
+  base32Encode,
+  hashPassword,
+  hotp,
+  matchTotp,
+  verifyPassword,
+  verifyTotp,
+} from './crypto.js';
 
 describe('crypto', () => {
   it('hashes and verifies passwords', async () => {
@@ -37,7 +45,9 @@ describe('crypto', () => {
     const secret = base32Encode(Buffer.from('12345678901234567890'));
     const now = 1111111109_000;
     const step = Math.floor(now / 30_000);
-    expect(matchTotp(secret, hotp(base32Decode(secret), step - 1), now)).toBe(step - 1);
+    expect(matchTotp(secret, hotp(base32Decode(secret), step - 1), now)).toBe(
+      step - 1,
+    );
     expect(matchTotp(secret, '000000', now)).toBeNull();
   });
 });

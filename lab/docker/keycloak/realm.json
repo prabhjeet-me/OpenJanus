@@ -41,7 +41,9 @@
       "email": "sso.admin@example.test",
       "emailVerified": true,
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "sso.admin", "temporary": false }],
+      "credentials": [
+        { "type": "password", "value": "sso.admin", "temporary": false }
+      ],
       "realmRoles": ["openjanus-admin"]
     },
     {
@@ -51,7 +53,9 @@
       "email": "sso.user@example.test",
       "emailVerified": true,
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "sso.user", "temporary": false }]
+      "credentials": [
+        { "type": "password", "value": "sso.user", "temporary": false }
+      ]
     }
   ]
 }

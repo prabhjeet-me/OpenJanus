@@ -6,8 +6,11 @@ import { execFile } from 'node:child_process';
 export class QrService {
   svg(text: string): Promise<string | null> {
     return new Promise((resolve) => {
-      const child = execFile('qrencode', ['-t', 'SVG', '-m', '2', '-o', '-'], { timeout: 5000 }, (err, stdout) =>
-        resolve(err ? null : stdout),
+      const child = execFile(
+        'qrencode',
+        ['-t', 'SVG', '-m', '2', '-o', '-'],
+        { timeout: 5000 },
+        (err, stdout) => resolve(err ? null : stdout),
       );
       child.stdin?.end(text);
     });

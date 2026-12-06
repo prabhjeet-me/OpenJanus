@@ -30,7 +30,11 @@ export class AuthService {
 
   /** Reads the session cookie's user (null when signed out) */
   async load() {
-    this.me.set(await firstValueFrom(this._http.get<Me | null>(`${this._url}/me`).pipe(catchError(() => of(null)))));
+    this.me.set(
+      await firstValueFrom(
+        this._http.get<Me | null>(`${this._url}/me`).pipe(catchError(() => of(null))),
+      ),
+    );
     return this.me();
   }
 
@@ -40,7 +44,11 @@ export class AuthService {
 
   /** Answers { totp_required: true } when the account needs a 2-step code */
   login(username: string, password: string, code?: string) {
-    return this._http.post<{ totp_required: boolean }>(`${this._url}/login`, { username, password, code });
+    return this._http.post<{ totp_required: boolean }>(`${this._url}/login`, {
+      username,
+      password,
+      code,
+    });
   }
 
   setup(token: string, username: string, password: string) {
@@ -53,7 +61,9 @@ export class AuthService {
   }
 
   async logout() {
-    await firstValueFrom(this._http.post(`${this._url}/logout`, {}).pipe(catchError(() => of(null))));
+    await firstValueFrom(
+      this._http.post(`${this._url}/logout`, {}).pipe(catchError(() => of(null))),
+    );
     this.me.set(null);
     await this._router.navigateByUrl('/login');
   }
@@ -62,6 +72,8 @@ export class AuthService {
   expired() {
     if (!this.me()) return;
     this.me.set(null);
-    void this._router.navigate(['/login'], { queryParams: { error: 'Your session ended. Please sign in again.' } });
+    void this._router.navigate(['/login'], {
+      queryParams: { error: 'Your session ended. Please sign in again.' },
+    });
   }
 }

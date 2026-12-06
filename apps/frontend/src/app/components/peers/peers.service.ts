@@ -22,7 +22,11 @@ export class PeersService {
 
   /** ip is optional: the next free address is used */
   create(name: string, ip?: string, note?: string) {
-    return this._http.post<PeerStatus>(this._url, { name, ...(ip ? { ip } : {}), ...(note ? { note } : {}) });
+    return this._http.post<PeerStatus>(this._url, {
+      name,
+      ...(ip ? { ip } : {}),
+      ...(note ? { note } : {}),
+    });
   }
 
   update(name: string, change: { enabled?: boolean; ip?: string; note?: string }) {

@@ -13,14 +13,25 @@ export const requestIdGenerator = (req: Request) =>
   (req.headers[REQUEST_ID_HEADER.toLowerCase()] as string) || randomUUID();
 
 /** Sets the request id header and logs each request once it finishes */
-export const requestLoggerSetup = (cls: ClsService, req: Request, res: Response) => {
+export const requestLoggerSetup = (
+  cls: ClsService,
+  req: Request,
+  res: Response,
+) => {
   const id = cls.getId();
   const store = cls.get() as { user?: SessionUser };
   const start = Date.now();
   res.setHeader(REQUEST_ID_HEADER, id);
   res.on('finish', () => {
     const who = store.user ? `user=${store.user.name}` : 'anonymous';
-    const message = [`[${id}]`, req.method, req.originalUrl, res.statusCode, `${Date.now() - start}ms`, who].join(' ');
+    const message = [
+      `[${id}]`,
+      req.method,
+      req.originalUrl,
+      res.statusCode,
+      `${Date.now() - start}ms`,
+      who,
+    ].join(' ');
     if (res.statusCode >= 500) logger.error(message);
     else if (res.statusCode >= 400) logger.warn(message);
     else logger.log(message);

@@ -1,6 +1,8 @@
 <hlm-dialog-header>
   <h3 hlmDialogTitle>{{ site ? 'Edit site' : 'Add a site' }}</h3>
-  <p hlmDialogDescription>Applied as soon as you save. HTTPS sites get a Let's Encrypt certificate automatically.</p>
+  <p hlmDialogDescription>
+    Applied as soon as you save. HTTPS sites get a Let's Encrypt certificate automatically.
+  </p>
 </hlm-dialog-header>
 
 <form [formGroup]="form" (ngSubmit)="save()" class="grid min-w-0 gap-4">
@@ -21,25 +23,76 @@
     <div hlmTabsContent="site" class="grid gap-4 pt-2">
       <hlm-field>
         <span hlmFieldLabel id="site-type-label">Type</span>
-        <hlm-toggle-group type="single" variant="outline" formControlName="type" [nullable]="false" class="w-full flex-wrap" aria-labelledby="site-type-label">
-          <button type="button" hlmToggleGroupItem value="proxy" class="flex-1" [disabled]="!!site">Reverse proxy</button>
-          <button type="button" hlmToggleGroupItem value="static" class="flex-1" [disabled]="!!site">Static files</button>
-          <button type="button" hlmToggleGroupItem value="redirect" class="flex-1" [disabled]="!!site">Redirect</button>
-          <button type="button" hlmToggleGroupItem value="stream" class="flex-1" [disabled]="!!site">TCP / UDP</button>
+        <hlm-toggle-group
+          type="single"
+          variant="outline"
+          formControlName="type"
+          [nullable]="false"
+          class="w-full flex-wrap"
+          aria-labelledby="site-type-label"
+        >
+          <button type="button" hlmToggleGroupItem value="proxy" class="flex-1" [disabled]="!!site">
+            Reverse proxy
+          </button>
+          <button
+            type="button"
+            hlmToggleGroupItem
+            value="static"
+            class="flex-1"
+            [disabled]="!!site"
+          >
+            Static files
+          </button>
+          <button
+            type="button"
+            hlmToggleGroupItem
+            value="redirect"
+            class="flex-1"
+            [disabled]="!!site"
+          >
+            Redirect
+          </button>
+          <button
+            type="button"
+            hlmToggleGroupItem
+            value="stream"
+            class="flex-1"
+            [disabled]="!!site"
+          >
+            TCP / UDP
+          </button>
         </hlm-toggle-group>
       </hlm-field>
 
       @if (type() !== 'stream') {
         <hlm-field>
           <label hlmFieldLabel for="site-domain">Domain</label>
-          <input hlmInput id="site-domain" formControlName="domain" placeholder="app.example.com" autocomplete="off" />
-          <hlm-field-error>A host name like app.example.com (its DNS must point to this server)</hlm-field-error>
+          <input
+            hlmInput
+            id="site-domain"
+            formControlName="domain"
+            placeholder="app.example.com"
+            autocomplete="off"
+          />
+          <hlm-field-error
+            >A host name like app.example.com (its DNS must point to this server)</hlm-field-error
+          >
         </hlm-field>
         <hlm-field>
-          <label hlmFieldLabel for="site-aliases">Other domains that redirect here (one per line)</label>
-          <textarea hlmTextarea id="site-aliases" rows="2" formControlName="aliases" placeholder="www.app.example.com"></textarea>
+          <label hlmFieldLabel for="site-aliases"
+            >Other domains that redirect here (one per line)</label
+          >
+          <textarea
+            hlmTextarea
+            id="site-aliases"
+            rows="2"
+            formControlName="aliases"
+            placeholder="www.app.example.com"
+          ></textarea>
           @if (listInvalid('aliases')) {
-            <p class="text-destructive text-sm">Host names only, one per line. Each gets its own certificate.</p>
+            <p class="text-destructive text-sm">
+              Host names only, one per line. Each gets its own certificate.
+            </p>
           }
         </hlm-field>
       }
@@ -47,11 +100,22 @@
       @if (type() === 'proxy') {
         <hlm-field>
           <label hlmFieldLabel for="site-upstream">Forward to</label>
-          <input hlmInput id="site-upstream" formControlName="upstream" placeholder="http://my-app:3000" autocomplete="off" />
-          <hlm-field-error>http(s)://host[:port], without a path. Container names work on the same Docker network.</hlm-field-error>
+          <input
+            hlmInput
+            id="site-upstream"
+            formControlName="upstream"
+            placeholder="http://my-app:3000"
+            autocomplete="off"
+          />
+          <hlm-field-error
+            >http(s)://host[:port], without a path. Container names work on the same Docker
+            network.</hlm-field-error
+          >
         </hlm-field>
         <div class="grid gap-3 sm:grid-cols-2">
-          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">WebSockets / long requests <hlm-switch formControlName="websocket" /></label>
+          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+            >WebSockets / long requests <hlm-switch formControlName="websocket"
+          /></label>
           <hlm-field>
             <label hlmFieldLabel for="site-body">Max upload size</label>
             <input hlmInput id="site-body" formControlName="max_body_size" placeholder="10m" />
@@ -63,34 +127,59 @@
       @if (type() === 'static') {
         <hlm-field>
           <label hlmFieldLabel for="site-root">Folder in /srv/www</label>
-          <input hlmInput id="site-root" formControlName="root" placeholder="my-site" autocomplete="off" />
-          <hlm-field-error>A folder name (letters, digits, . _ -). Mount your files on the container at /srv/www.</hlm-field-error>
+          <input
+            hlmInput
+            id="site-root"
+            formControlName="root"
+            placeholder="my-site"
+            autocomplete="off"
+          />
+          <hlm-field-error
+            >A folder name (letters, digits, . _ -). Mount your files on the container at
+            /srv/www.</hlm-field-error
+          >
         </hlm-field>
         <div class="grid gap-3 sm:grid-cols-2">
-          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">Single-page app (unknown paths load index.html) <hlm-switch formControlName="spa" /></label>
-          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">List folder contents <hlm-switch formControlName="autoindex" /></label>
+          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+            >Single-page app (unknown paths load index.html) <hlm-switch formControlName="spa"
+          /></label>
+          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+            >List folder contents <hlm-switch formControlName="autoindex"
+          /></label>
         </div>
       }
 
       @if (type() === 'redirect') {
         <hlm-field>
           <label hlmFieldLabel for="site-redirect">Redirect to</label>
-          <input hlmInput id="site-redirect" formControlName="redirect_to" placeholder="https://www.example.com" autocomplete="off" />
+          <input
+            hlmInput
+            id="site-redirect"
+            formControlName="redirect_to"
+            placeholder="https://www.example.com"
+            autocomplete="off"
+          />
           <hlm-field-error>An http(s) URL</hlm-field-error>
         </hlm-field>
         <div class="grid gap-3 sm:grid-cols-2">
           <hlm-field>
             <span hlmFieldLabel id="site-code-label">Status</span>
             <hlm-select formControlName="redirect_code" [itemToString]="codeLabel">
-              <hlm-select-trigger class="w-full" aria-labelledby="site-code-label"><hlm-select-value /></hlm-select-trigger>
+              <hlm-select-trigger class="w-full" aria-labelledby="site-code-label"
+                ><hlm-select-value
+              /></hlm-select-trigger>
               <hlm-select-content *hlmSelectPortal>
-                @for (c of codes; track c.value) {
-                  <hlm-select-item [value]="c.value">{{ c.label }}</hlm-select-item>
-                }
+                <hlm-select-group>
+                  @for (c of codes; track c.value) {
+                    <hlm-select-item [value]="c.value">{{ c.label }}</hlm-select-item>
+                  }
+                </hlm-select-group>
               </hlm-select-content>
             </hlm-select>
           </hlm-field>
-          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">Keep the path and query <hlm-switch formControlName="preserve_path" /></label>
+          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+            >Keep the path and query <hlm-switch formControlName="preserve_path"
+          /></label>
         </div>
       }
 
@@ -98,45 +187,82 @@
         <div class="grid gap-3 sm:grid-cols-3">
           <hlm-field>
             <label hlmFieldLabel for="site-port">Listen port</label>
-            <input hlmInput id="site-port" type="number" min="1" max="65535" formControlName="listen_port" placeholder="5432" />
+            <input
+              hlmInput
+              id="site-port"
+              type="number"
+              min="1"
+              max="65535"
+              formControlName="listen_port"
+              placeholder="5432"
+            />
             <hlm-field-error>1 - 65535 (not 80, 443, 51820)</hlm-field-error>
           </hlm-field>
           <hlm-field>
             <span hlmFieldLabel id="site-proto-label">Protocol</span>
             <hlm-select formControlName="protocol" [itemToString]="protocolLabel">
-              <hlm-select-trigger class="w-full" aria-labelledby="site-proto-label"><hlm-select-value /></hlm-select-trigger>
+              <hlm-select-trigger class="w-full" aria-labelledby="site-proto-label"
+                ><hlm-select-value
+              /></hlm-select-trigger>
               <hlm-select-content *hlmSelectPortal>
-                <hlm-select-item value="tcp">TCP</hlm-select-item>
-                <hlm-select-item value="udp">UDP</hlm-select-item>
+                <hlm-select-group>
+                  <hlm-select-item value="tcp">TCP</hlm-select-item>
+                  <hlm-select-item value="udp">UDP</hlm-select-item>
+                </hlm-select-group>
               </hlm-select-content>
             </hlm-select>
           </hlm-field>
           <hlm-field>
             <label hlmFieldLabel for="site-stream-upstream">Forward to</label>
-            <input hlmInput id="site-stream-upstream" formControlName="upstream" placeholder="postgres:5432" autocomplete="off" />
+            <input
+              hlmInput
+              id="site-stream-upstream"
+              formControlName="upstream"
+              placeholder="postgres:5432"
+              autocomplete="off"
+            />
             <hlm-field-error>host:port</hlm-field-error>
           </hlm-field>
         </div>
-        <p class="text-muted-foreground text-xs">Publish this port on the container too (docker-compose <code>ports:</code>).</p>
+        <p class="text-muted-foreground text-xs">
+          Publish this port on the container too (docker-compose <code>ports:</code>).
+        </p>
       }
 
-      <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">Enabled <hlm-switch formControlName="enabled" /></label>
+      <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+        >Enabled <hlm-switch formControlName="enabled"
+      /></label>
     </div>
 
     <!-- Access: who may reach it -->
     <div hlmTabsContent="access" class="grid gap-4 pt-2">
       <hlm-field>
         <span hlmFieldLabel id="site-access-label">Who can reach it</span>
-        <hlm-toggle-group type="single" variant="outline" formControlName="access" [nullable]="false" class="w-full" aria-labelledby="site-access-label">
+        <hlm-toggle-group
+          type="single"
+          variant="outline"
+          formControlName="access"
+          [nullable]="false"
+          class="w-full"
+          aria-labelledby="site-access-label"
+        >
           <button type="button" hlmToggleGroupItem value="public" class="flex-1">Everyone</button>
           <button type="button" hlmToggleGroupItem value="vpn" class="flex-1">VPN only</button>
-          <button type="button" hlmToggleGroupItem value="allowlist" class="flex-1">Allowed IPs</button>
+          <button type="button" hlmToggleGroupItem value="allowlist" class="flex-1">
+            Allowed IPs
+          </button>
         </hlm-toggle-group>
       </hlm-field>
       @if (access() === 'allowlist') {
         <hlm-field>
           <label hlmFieldLabel for="site-allow">Allowed IPs or ranges (one per line)</label>
-          <textarea hlmTextarea id="site-allow" rows="3" formControlName="allow" placeholder="203.0.113.10&#10;10.13.13.0/24"></textarea>
+          <textarea
+            hlmTextarea
+            id="site-allow"
+            rows="3"
+            formControlName="allow"
+            placeholder="203.0.113.10&#10;10.13.13.0/24"
+          ></textarea>
           @if (listInvalid('allow') && form.controls.allow.touched) {
             <p class="text-destructive text-sm">Add at least one IP or CIDR range, one per line</p>
           }
@@ -144,19 +270,33 @@
       }
       <hlm-field>
         <label hlmFieldLabel for="site-deny">Blocked IPs or ranges (one per line)</label>
-        <textarea hlmTextarea id="site-deny" rows="2" formControlName="deny" placeholder="198.51.100.0/24"></textarea>
+        <textarea
+          hlmTextarea
+          id="site-deny"
+          rows="2"
+          formControlName="deny"
+          placeholder="198.51.100.0/24"
+        ></textarea>
         @if (listInvalid('deny')) {
           <p class="text-destructive text-sm">IPs or CIDR ranges, one per line</p>
         }
       </hlm-field>
 
       @if (type() !== 'stream') {
-        <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">Password protection (basic auth) <hlm-switch formControlName="auth" /></label>
+        <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+          >Password protection (basic auth) <hlm-switch formControlName="auth"
+        /></label>
         @if (auth()) {
           <div formArrayName="users" class="grid gap-2">
             @for (u of form.controls.users.controls; track u; let i = $index) {
               <div [formGroupName]="i" class="grid grid-cols-[1fr_1fr_auto] items-start gap-2">
-                <input hlmInput formControlName="username" placeholder="user name" autocomplete="off" [attr.aria-label]="'User name ' + (i + 1)" />
+                <input
+                  hlmInput
+                  formControlName="username"
+                  placeholder="user name"
+                  autocomplete="off"
+                  [attr.aria-label]="'User name ' + (i + 1)"
+                />
                 <input
                   hlmInput
                   type="password"
@@ -165,13 +305,31 @@
                   [placeholder]="u.controls.existing.value ? 'unchanged' : 'password (8+)'"
                   [attr.aria-label]="'Password ' + (i + 1)"
                 />
-                <button type="button" hlmBtn variant="ghost" size="icon" [attr.aria-label]="'Remove user ' + (i + 1)" (click)="form.controls.users.removeAt(i)">
+                <button
+                  type="button"
+                  hlmBtn
+                  variant="ghost"
+                  size="icon"
+                  [attr.aria-label]="'Remove user ' + (i + 1)"
+                  (click)="form.controls.users.removeAt(i)"
+                >
                   <ng-icon name="lucideX" />
                 </button>
               </div>
             }
-            <button type="button" hlmBtn variant="outline" size="sm" class="w-fit" (click)="addUser()"><ng-icon name="lucidePlus" /> User</button>
-            <p class="text-muted-foreground text-xs">Passwords are hashed (SHA-512) by the engine and never shown again.</p>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              size="sm"
+              class="w-fit"
+              (click)="addUser()"
+            >
+              <ng-icon name="lucidePlus" /> User
+            </button>
+            <p class="text-muted-foreground text-xs">
+              Passwords are hashed (SHA-512) by the engine and never shown again.
+            </p>
           </div>
         }
 
@@ -179,18 +337,29 @@
           <hlm-field>
             <span hlmFieldLabel id="site-rate-label">Rate limit per visitor</span>
             <hlm-select formControlName="rate_mode" [itemToString]="rateLabel">
-              <hlm-select-trigger class="w-full" aria-labelledby="site-rate-label"><hlm-select-value /></hlm-select-trigger>
+              <hlm-select-trigger class="w-full" aria-labelledby="site-rate-label"
+                ><hlm-select-value
+              /></hlm-select-trigger>
               <hlm-select-content *hlmSelectPortal>
-                <hlm-select-item value="global">{{ rateLabel('global') }}</hlm-select-item>
-                <hlm-select-item value="off">{{ rateLabel('off') }}</hlm-select-item>
-                <hlm-select-item value="custom">{{ rateLabel('custom') }}</hlm-select-item>
+                <hlm-select-group>
+                  <hlm-select-item value="global">{{ rateLabel('global') }}</hlm-select-item>
+                  <hlm-select-item value="off">{{ rateLabel('off') }}</hlm-select-item>
+                  <hlm-select-item value="custom">{{ rateLabel('custom') }}</hlm-select-item>
+                </hlm-select-group>
               </hlm-select-content>
             </hlm-select>
           </hlm-field>
           @if (rateMode() === 'custom') {
             <hlm-field>
               <label hlmFieldLabel for="site-rate">Requests per second</label>
-              <input hlmInput id="site-rate" type="number" min="1" max="100000" formControlName="rate_limit" />
+              <input
+                hlmInput
+                id="site-rate"
+                type="number"
+                min="1"
+                max="100000"
+                formControlName="rate_limit"
+              />
               <hlm-field-error>1 - 100000 (bursts of twice as many)</hlm-field-error>
             </hlm-field>
           }
@@ -202,32 +371,81 @@
     @if (type() !== 'stream') {
       <div hlmTabsContent="headers" class="grid gap-4 pt-2">
         <div class="grid gap-3 sm:grid-cols-2">
-          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">OpenJanus error pages <hlm-switch formControlName="error_pages" /></label>
-          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">Strict security headers <hlm-switch formControlName="strict_headers" /></label>
-          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">HSTS preload (all subdomains) <hlm-switch formControlName="hsts_preload" /></label>
-          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">Never cache <hlm-switch formControlName="no_cache" /></label>
+          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+            >OpenJanus error pages <hlm-switch formControlName="error_pages"
+          /></label>
+          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+            >Strict security headers <hlm-switch formControlName="strict_headers"
+          /></label>
+          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+            >HSTS preload (all subdomains) <hlm-switch formControlName="hsts_preload"
+          /></label>
+          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+            >Never cache <hlm-switch formControlName="no_cache"
+          /></label>
         </div>
 
         <div class="grid gap-2">
           <p class="text-sm font-medium">Response headers</p>
-          <p class="text-muted-foreground text-xs">Sent to visitors; they replace the same header from the app and the presets above.</p>
+          <p class="text-muted-foreground text-xs">
+            Sent to visitors; they replace the same header from the app and the presets above.
+          </p>
           <div formArrayName="headers" class="grid gap-2">
             @for (h of form.controls.headers.controls; track h; let i = $index) {
-              <div [formGroupName]="i" class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] items-start gap-2">
-                <input hlmInput formControlName="name" placeholder="Content-Security-Policy" autocomplete="off" [attr.aria-label]="'Header name ' + (i + 1)" />
-                <input hlmInput formControlName="value" placeholder="default-src 'self'" autocomplete="off" [attr.aria-label]="'Header value ' + (i + 1)" />
-                <button type="button" hlmBtn variant="ghost" size="icon" [attr.aria-label]="'Remove header ' + (i + 1)" (click)="form.controls.headers.removeAt(i)">
+              <div
+                [formGroupName]="i"
+                class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] items-start gap-2"
+              >
+                <input
+                  hlmInput
+                  formControlName="name"
+                  placeholder="Content-Security-Policy"
+                  autocomplete="off"
+                  [attr.aria-label]="'Header name ' + (i + 1)"
+                />
+                <input
+                  hlmInput
+                  formControlName="value"
+                  placeholder="default-src 'self'"
+                  autocomplete="off"
+                  [attr.aria-label]="'Header value ' + (i + 1)"
+                />
+                <button
+                  type="button"
+                  hlmBtn
+                  variant="ghost"
+                  size="icon"
+                  [attr.aria-label]="'Remove header ' + (i + 1)"
+                  (click)="form.controls.headers.removeAt(i)"
+                >
                   <ng-icon name="lucideX" />
                 </button>
               </div>
             }
           </div>
-          <button type="button" hlmBtn variant="outline" size="sm" class="w-fit" (click)="addHeader('headers')"><ng-icon name="lucidePlus" /> Response header</button>
+          <button
+            type="button"
+            hlmBtn
+            variant="outline"
+            size="sm"
+            class="w-fit"
+            (click)="addHeader('headers')"
+          >
+            <ng-icon name="lucidePlus" /> Response header
+          </button>
         </div>
 
         <hlm-field>
-          <label hlmFieldLabel for="site-hide">Remove response headers (one per line, a trailing * matches a prefix)</label>
-          <textarea hlmTextarea id="site-hide" rows="2" formControlName="hide_headers" placeholder="X-Powered-By&#10;X-Debug-*"></textarea>
+          <label hlmFieldLabel for="site-hide"
+            >Remove response headers (one per line, a trailing * matches a prefix)</label
+          >
+          <textarea
+            hlmTextarea
+            id="site-hide"
+            rows="2"
+            formControlName="hide_headers"
+            placeholder="X-Powered-By&#10;X-Debug-*"
+          ></textarea>
           @if (listInvalid('hide_headers')) {
             <p class="text-destructive text-sm">Header names only (letters, digits, -)</p>
           }
@@ -236,22 +454,59 @@
         @if (type() === 'proxy') {
           <div class="grid gap-2">
             <p class="text-sm font-medium">Request headers to the app</p>
-            <p class="text-muted-foreground text-xs">Host, X-Real-IP and X-Forwarded-* are sent already; a header with the same name replaces them.</p>
+            <p class="text-muted-foreground text-xs">
+              Host, X-Real-IP and X-Forwarded-* are sent already; a header with the same name
+              replaces them.
+            </p>
             <div formArrayName="request_headers" class="grid gap-2">
               @for (h of form.controls.request_headers.controls; track h; let i = $index) {
-                <div [formGroupName]="i" class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] items-start gap-2">
-                  <input hlmInput formControlName="name" placeholder="X-Tenant" autocomplete="off" [attr.aria-label]="'Request header name ' + (i + 1)" />
-                  <input hlmInput formControlName="value" placeholder="acme" autocomplete="off" [attr.aria-label]="'Request header value ' + (i + 1)" />
-                  <button type="button" hlmBtn variant="ghost" size="icon" [attr.aria-label]="'Remove request header ' + (i + 1)" (click)="form.controls.request_headers.removeAt(i)">
+                <div
+                  [formGroupName]="i"
+                  class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] items-start gap-2"
+                >
+                  <input
+                    hlmInput
+                    formControlName="name"
+                    placeholder="X-Tenant"
+                    autocomplete="off"
+                    [attr.aria-label]="'Request header name ' + (i + 1)"
+                  />
+                  <input
+                    hlmInput
+                    formControlName="value"
+                    placeholder="acme"
+                    autocomplete="off"
+                    [attr.aria-label]="'Request header value ' + (i + 1)"
+                  />
+                  <button
+                    type="button"
+                    hlmBtn
+                    variant="ghost"
+                    size="icon"
+                    [attr.aria-label]="'Remove request header ' + (i + 1)"
+                    (click)="form.controls.request_headers.removeAt(i)"
+                  >
                     <ng-icon name="lucideX" />
                   </button>
                 </div>
               }
             </div>
-            <button type="button" hlmBtn variant="outline" size="sm" class="w-fit" (click)="addHeader('request_headers')"><ng-icon name="lucidePlus" /> Request header</button>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              size="sm"
+              class="w-fit"
+              (click)="addHeader('request_headers')"
+            >
+              <ng-icon name="lucidePlus" /> Request header
+            </button>
           </div>
         }
-        <p class="text-muted-foreground text-xs">Values are plain text: no <code>"</code>, <code>\</code> or <code>$</code> (no nginx variables).</p>
+        <p class="text-muted-foreground text-xs">
+          Values are plain text: no <code>"</code>, <code>\</code> or <code>$</code> (no nginx
+          variables).
+        </p>
       </div>
     }
 
@@ -260,36 +515,85 @@
       <div hlmTabsContent="advanced" class="grid gap-4 pt-2">
         <div class="grid gap-2">
           <p class="text-sm font-medium">Routes</p>
-          <p class="text-muted-foreground text-xs">Send a path to another app, e.g. <code>/api/</code> → <code>http://api:8080</code>. Use a trailing / to match the folder only.</p>
+          <p class="text-muted-foreground text-xs">
+            Send a path to another app, e.g. <code>/api/</code> → <code>http://api:8080</code>. Use
+            a trailing / to match the folder only.
+          </p>
           <div formArrayName="routes" class="grid gap-3">
             @for (r of form.controls.routes.controls; track r; let i = $index) {
               <div [formGroupName]="i" class="grid gap-2 rounded-lg border p-3">
                 <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] items-start gap-2">
-                  <input hlmInput formControlName="path" placeholder="/api/" autocomplete="off" [attr.aria-label]="'Route path ' + (i + 1)" />
-                  <input hlmInput formControlName="upstream" placeholder="http://api:8080" autocomplete="off" [attr.aria-label]="'Route upstream ' + (i + 1)" />
-                  <button type="button" hlmBtn variant="ghost" size="icon" [attr.aria-label]="'Remove route ' + (i + 1)" (click)="form.controls.routes.removeAt(i)">
+                  <input
+                    hlmInput
+                    formControlName="path"
+                    placeholder="/api/"
+                    autocomplete="off"
+                    [attr.aria-label]="'Route path ' + (i + 1)"
+                  />
+                  <input
+                    hlmInput
+                    formControlName="upstream"
+                    placeholder="http://api:8080"
+                    autocomplete="off"
+                    [attr.aria-label]="'Route upstream ' + (i + 1)"
+                  />
+                  <button
+                    type="button"
+                    hlmBtn
+                    variant="ghost"
+                    size="icon"
+                    [attr.aria-label]="'Remove route ' + (i + 1)"
+                    (click)="form.controls.routes.removeAt(i)"
+                  >
                     <ng-icon name="lucideX" />
                   </button>
                 </div>
                 <div class="flex flex-wrap gap-4 text-sm">
-                  <label class="flex items-center gap-2">Strip the path <hlm-switch formControlName="strip_path" /></label>
-                  <label class="flex items-center gap-2">WebSockets <hlm-switch formControlName="websocket" /></label>
+                  <label class="flex items-center gap-2"
+                    >Strip the path <hlm-switch formControlName="strip_path"
+                  /></label>
+                  <label class="flex items-center gap-2"
+                    >WebSockets <hlm-switch formControlName="websocket"
+                  /></label>
                 </div>
               </div>
             }
           </div>
-          <button type="button" hlmBtn variant="outline" size="sm" class="w-fit" (click)="addRoute()"><ng-icon name="lucidePlus" /> Route</button>
+          <button
+            type="button"
+            hlmBtn
+            variant="outline"
+            size="sm"
+            class="w-fit"
+            (click)="addRoute()"
+          >
+            <ng-icon name="lucidePlus" /> Route
+          </button>
         </div>
 
         <div class="grid gap-3 sm:grid-cols-2">
           <hlm-field>
             <label hlmFieldLabel for="site-timeout">Timeout (seconds, empty = nginx default)</label>
-            <input hlmInput id="site-timeout" type="number" min="1" max="86400" formControlName="timeout" placeholder="60" />
+            <input
+              hlmInput
+              id="site-timeout"
+              type="number"
+              min="1"
+              max="86400"
+              formControlName="timeout"
+              placeholder="60"
+            />
             <hlm-field-error>1 - 86400</hlm-field-error>
           </hlm-field>
-          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">Send the app's own host name (external upstreams) <hlm-switch formControlName="upstream_host" /></label>
-          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm sm:col-span-2">
-            Replace the app's 5xx error pages with OpenJanus pages <hlm-switch formControlName="intercept_errors" />
+          <label class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+            >Send the app's own host name (external upstreams)
+            <hlm-switch formControlName="upstream_host"
+          /></label>
+          <label
+            class="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm sm:col-span-2"
+          >
+            Replace the app's 5xx error pages with OpenJanus pages
+            <hlm-switch formControlName="intercept_errors" />
           </label>
         </div>
       </div>
@@ -301,8 +605,12 @@
         @if (p.error) {
           <p class="text-destructive text-sm" role="alert">{{ p.error }}</p>
         } @else {
-          <pre class="bg-muted max-h-[50vh] overflow-auto rounded-md p-3 font-mono text-xs leading-relaxed">{{ p.conf }}</pre>
-          <p class="text-muted-foreground text-xs">Rendered and validated by the engine. Passwords appear as a placeholder hash here.</p>
+          <pre
+            class="bg-muted max-h-[50vh] overflow-auto rounded-md p-3 font-mono text-xs leading-relaxed"
+            >{{ p.conf }}</pre>
+          <p class="text-muted-foreground text-xs">
+            Rendered and validated by the engine. Passwords appear as a placeholder hash here.
+          </p>
         }
       } @else {
         <p class="text-muted-foreground text-sm">Rendering…</p>
@@ -312,6 +620,8 @@
 
   <hlm-dialog-footer>
     <button hlmBtn type="button" variant="outline" (click)="close()">Cancel</button>
-    <button hlmBtn type="submit" [disabled]="saving()">{{ saving() ? 'Applying…' : site ? 'Save' : 'Add site' }}</button>
+    <button hlmBtn type="submit" [disabled]="saving()">
+      {{ saving() ? 'Applying…' : site ? 'Save' : 'Add site' }}
+    </button>
   </hlm-dialog-footer>
 </form>

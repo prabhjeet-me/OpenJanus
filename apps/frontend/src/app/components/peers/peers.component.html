@@ -1,6 +1,11 @@
-<app-page-header title="VPN" description="WireGuard peers. VPN-only sites are reachable only from these devices.">
+<app-page-header
+  title="VPN"
+  description="WireGuard peers. VPN-only sites are reachable only from these devices."
+>
   @if (vpn()) {
-    <button hlmBtn variant="outline" (click)="rotateServerKey()"><ng-icon name="lucideKeyRound" /> Rotate server keys</button>
+    <button hlmBtn variant="outline" (click)="rotateServerKey()">
+      <ng-icon name="lucideKeyRound" /> Rotate server keys
+    </button>
     <button hlmBtn (click)="adding.set(true)"><ng-icon name="lucidePlus" /> Peer</button>
   }
 </app-page-header>
@@ -9,7 +14,10 @@
   <div hlmEmpty class="animate-page rounded-xl border border-dashed py-14">
     <div hlmEmptyHeader>
       <div hlmEmptyTitle>The VPN is off</div>
-      <div hlmEmptyDescription>Set the VPN endpoint in Configuration (or <code>VPN_ENDPOINT</code>) and publish UDP 51820 on the container.</div>
+      <div hlmEmptyDescription>
+        Set the VPN endpoint in Configuration (or <code>VPN_ENDPOINT</code>) and publish UDP 51820
+        on the container.
+      </div>
     </div>
   </div>
 } @else if (vpn(); as v) {
@@ -25,13 +33,25 @@
       </div>
       <div>
         <p class="text-muted-foreground text-xs">DNS for clients</p>
-        <p class="font-medium">{{ v.dns ? '10.13.13.1 (VPN DNS)' : 'Configuration → client DNS' }}</p>
+        <p class="font-medium">
+          {{ v.dns ? '10.13.13.1 (VPN DNS)' : 'Configuration → client DNS' }}
+        </p>
       </div>
       <div class="min-w-0">
         <p class="text-muted-foreground text-xs">Server public key</p>
         <div class="flex items-center gap-1">
-          <p class="min-w-0 truncate font-mono text-xs" [title]="v.server_public_key">{{ v.server_public_key }}</p>
-          <button hlmBtn variant="ghost" size="icon-sm" class="shrink-0" (click)="copyKey(v.server_public_key)" aria-label="Copy server public key" hlmTooltip="Copy">
+          <p class="min-w-0 truncate font-medium" [title]="v.server_public_key">
+            {{ v.server_public_key }}
+          </p>
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon-xs"
+            class="-my-1 shrink-0"
+            (click)="copyKey(v.server_public_key)"
+            aria-label="Copy server public key"
+            hlmTooltip="Copy"
+          >
             <ng-icon name="lucideCopy" />
           </button>
         </div>
@@ -44,7 +64,11 @@
       <div hlmCardHeader><h3 hlmCardTitle>Skipped peers</h3></div>
       <ul hlmCardContent class="grid gap-1 text-sm">
         @for (e of v.errors; track e.name) {
-          <li><span class="font-medium">{{ e.name }}</span> ({{ e.source === 'env' ? 'WG_PEERS' : 'admin UI' }}): {{ e.error }}</li>
+          <li>
+            <span class="font-medium">{{ e.name }}</span> ({{
+              e.source === 'env' ? 'WG_PEERS' : 'admin UI'
+            }}): {{ e.error }}
+          </li>
         }
       </ul>
     </section>
@@ -69,16 +93,24 @@
               <tr hlmTr [class.opacity-60]="!p.enabled">
                 <td hlmTd>
                   <p class="font-medium">{{ p.name }}</p>
-                  <p class="text-muted-foreground text-xs">{{ p.ip }} · {{ p.source === 'env' ? 'WG_PEERS' : 'added here' }}</p>
+                  <p class="text-muted-foreground text-xs">
+                    {{ p.ip }} · {{ p.source === 'env' ? 'WG_PEERS' : 'added here' }}
+                  </p>
                   @if (p.note) {
-                    <p class="text-muted-foreground max-w-64 truncate text-xs" [title]="p.note">{{ p.note }}</p>
+                    <p class="text-muted-foreground max-w-64 truncate text-xs" [title]="p.note">
+                      {{ p.note }}
+                    </p>
                   }
                 </td>
                 <td hlmTd>
-                  <span hlmBadge [variant]="online(p) ? 'default' : 'secondary'">{{ !p.enabled ? 'Disabled' : online(p) ? 'Online' : 'Offline' }}</span>
+                  <span hlmBadge [variant]="online(p) ? 'default' : 'secondary'">{{
+                    !p.enabled ? 'Disabled' : online(p) ? 'Online' : 'Offline'
+                  }}</span>
                 </td>
                 <td hlmTd class="hidden md:table-cell">{{ p.latest_handshake | ago }}</td>
-                <td hlmTd class="hidden text-xs lg:table-cell">↓ {{ p.rx_bytes | bytes }} · ↑ {{ p.tx_bytes | bytes }}</td>
+                <td hlmTd class="hidden text-xs lg:table-cell">
+                  ↓ {{ p.rx_bytes | bytes }} · ↑ {{ p.tx_bytes | bytes }}
+                </td>
                 <td hlmTd>
                   <hlm-switch
                     [checked]="p.enabled"
@@ -88,14 +120,36 @@
                   />
                 </td>
                 <td hlmTd class="text-right whitespace-nowrap">
-                  <button hlmBtn variant="ghost" size="icon-sm" [attr.aria-label]="'Configuration of ' + p.name" hlmTooltip="QR code / config" (click)="showConfig(p)">
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    [attr.aria-label]="'Configuration of ' + p.name"
+                    hlmTooltip="QR code / config"
+                    (click)="showConfig(p)"
+                  >
                     <ng-icon name="lucideQrCode" />
                   </button>
-                  <button hlmBtn variant="ghost" size="icon-sm" [attr.aria-label]="'New keys for ' + p.name" hlmTooltip="Rotate keys" (click)="rotate(p)">
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    [attr.aria-label]="'New keys for ' + p.name"
+                    hlmTooltip="Rotate keys"
+                    (click)="rotate(p)"
+                  >
                     <ng-icon name="lucideKeyRound" />
                   </button>
                   @if (p.source === 'ui') {
-                    <button hlmBtn variant="ghost" size="icon-sm" class="text-destructive" [attr.aria-label]="'Revoke ' + p.name" hlmTooltip="Revoke" (click)="remove(p)">
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="icon-sm"
+                      class="text-destructive"
+                      [attr.aria-label]="'Revoke ' + p.name"
+                      hlmTooltip="Revoke"
+                      (click)="remove(p)"
+                    >
                       <ng-icon name="lucideTrash2" />
                     </button>
                   }
@@ -106,14 +160,19 @@
         </table>
       </div>
     </section>
-    <p class="text-muted-foreground mt-3 text-xs">Peers from WG_PEERS are changed in the container's environment; remove one there and restart to revoke it.</p>
+    <p class="text-muted-foreground mt-3 text-xs">
+      Peers from WG_PEERS are changed in the container's environment; remove one there and restart
+      to revoke it.
+    </p>
   } @else {
     <div hlmEmpty class="animate-page rounded-xl border border-dashed py-14">
       <div hlmEmptyHeader>
         <div hlmEmptyTitle>No peers yet</div>
         <div hlmEmptyDescription>Add a device (phone, laptop) to reach VPN-only sites.</div>
       </div>
-      <div hlmEmptyContent><button hlmBtn (click)="adding.set(true)"><ng-icon name="lucidePlus" /> Add a peer</button></div>
+      <div hlmEmptyContent>
+        <button hlmBtn (click)="adding.set(true)"><ng-icon name="lucidePlus" /> Add a peer</button>
+      </div>
     </div>
   }
 }
@@ -127,17 +186,35 @@
     <form [formGroup]="form" (ngSubmit)="add()" class="grid gap-4">
       <hlm-field>
         <label hlmFieldLabel for="peer-name">Device name</label>
-        <input hlmInput id="peer-name" formControlName="name" placeholder="alice-phone" autocomplete="off" />
+        <input
+          hlmInput
+          id="peer-name"
+          formControlName="name"
+          placeholder="alice-phone"
+          autocomplete="off"
+        />
         <hlm-field-error>Letters, digits, . _ - (up to 32)</hlm-field-error>
       </hlm-field>
       <hlm-field>
         <label hlmFieldLabel for="peer-ip">VPN address (optional)</label>
-        <input hlmInput id="peer-ip" formControlName="ip" placeholder="next free, e.g. 10.13.13.5" autocomplete="off" />
+        <input
+          hlmInput
+          id="peer-ip"
+          formControlName="ip"
+          placeholder="next free, e.g. 10.13.13.5"
+          autocomplete="off"
+        />
         <hlm-field-error>10.13.13.2 - 10.13.13.254</hlm-field-error>
       </hlm-field>
       <hlm-field>
         <label hlmFieldLabel for="peer-note">Note (optional)</label>
-        <input hlmInput id="peer-note" formControlName="note" placeholder="Alice's phone" autocomplete="off" />
+        <input
+          hlmInput
+          id="peer-note"
+          formControlName="note"
+          placeholder="Alice's phone"
+          autocomplete="off"
+        />
       </hlm-field>
       <hlm-dialog-footer>
         <button hlmBtn type="button" variant="outline" (click)="adding.set(false)">Cancel</button>

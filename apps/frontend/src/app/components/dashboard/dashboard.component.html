@@ -1,4 +1,7 @@
-<app-page-header title="Dashboard" [description]="status() ? 'OpenJanus ' + status()!.version : 'Loading…'">
+<app-page-header
+  title="Dashboard"
+  [description]="status() ? 'OpenJanus ' + status()!.version : 'Loading…'"
+>
   <button hlmBtn variant="outline" (click)="reload()" [disabled]="reloading()">
     <ng-icon name="lucideRefreshCw" [class.animate-spin]="reloading()" /> Reload configuration
   </button>
@@ -12,8 +15,14 @@
         @for (svc of services(); track svc.name) {
           <li class="flex items-center justify-between">
             {{ svc.name }}
-            <span class="flex items-center gap-1" [class.text-emerald-600]="svc.ok" [class.text-destructive]="!svc.ok">
-              <ng-icon [name]="svc.ok ? 'lucideCircleCheck' : 'lucideCircleX'" size="16" />{{ svc.ok ? 'Running' : 'Down' }}
+            <span
+              class="flex items-center gap-1"
+              [class.text-emerald-600]="svc.ok"
+              [class.text-destructive]="!svc.ok"
+            >
+              <ng-icon [name]="svc.ok ? 'lucideCircleCheck' : 'lucideCircleX'" size="16" />{{
+                svc.ok ? 'Running' : 'Down'
+              }}
             </span>
           </li>
         }
@@ -24,7 +33,9 @@
       <div hlmCardHeader><h3 hlmCardTitle>Configuration</h3></div>
       <div hlmCardContent>
         <p class="text-3xl font-semibold">{{ applied() }}</p>
-        <p class="text-muted-foreground text-sm">files live · applied {{ s.nginx?.applied_at | ago }}</p>
+        <p class="text-muted-foreground text-sm">
+          files live · applied {{ s.nginx?.applied_at | ago }}
+        </p>
         @if (skipped().length) {
           <span hlmBadge variant="destructive" class="mt-3">{{ skipped().length }} skipped</span>
         }
@@ -34,10 +45,14 @@
     <a hlmCard class="lift" routerLink="/certificates">
       <div hlmCardHeader><h3 hlmCardTitle>Certificates</h3></div>
       <div hlmCardContent>
-        <p class="text-3xl font-semibold">{{ certs().valid }}<span class="text-muted-foreground text-lg">/{{ certs().total }}</span></p>
+        <p class="text-3xl font-semibold">
+          {{ certs().valid }}<span class="text-muted-foreground text-lg">/{{ certs().total }}</span>
+        </p>
         <p class="text-muted-foreground text-sm">domains with a valid certificate</p>
         @if (certs().attention.length) {
-          <span hlmBadge variant="outline" class="mt-3 border-amber-500/50 text-amber-600">{{ certs().attention.length }} need attention</span>
+          <span hlmBadge variant="outline" class="mt-3 border-amber-500/50 text-amber-600"
+            >{{ certs().attention.length }} need attention</span
+          >
         }
       </div>
     </a>
@@ -46,10 +61,14 @@
       <div hlmCardHeader><h3 hlmCardTitle>VPN</h3></div>
       <div hlmCardContent>
         @if (vpn(); as v) {
-          <p class="text-3xl font-semibold">{{ online() }}<span class="text-muted-foreground text-lg">/{{ v.peers.length }}</span></p>
+          <p class="text-3xl font-semibold">
+            {{ online() }}<span class="text-muted-foreground text-lg">/{{ v.peers.length }}</span>
+          </p>
           <p class="text-muted-foreground text-sm">peers online · {{ v.endpoint }}:{{ v.port }}</p>
         } @else {
-          <p class="text-muted-foreground text-sm">Off. Set <code>VPN_ENDPOINT</code> to enable WireGuard.</p>
+          <p class="text-muted-foreground text-sm">
+            Off. Set <code>VPN_ENDPOINT</code> to enable WireGuard.
+          </p>
         }
       </div>
     </a>
@@ -58,20 +77,29 @@
   @if (skipped().length || certs().attention.length) {
     <section hlmCard class="animate-page mt-6">
       <div hlmCardHeader>
-        <h3 hlmCardTitle class="flex items-center gap-2"><ng-icon name="lucideCircleAlert" class="text-amber-500" /> Needs attention</h3>
+        <h3 hlmCardTitle class="flex items-center gap-2">
+          <ng-icon name="lucideCircleAlert" class="text-amber-500" /> Needs attention
+        </h3>
       </div>
       <ul hlmCardContent class="grid gap-3 text-sm">
         @for (f of skipped(); track f.file) {
           <li>
-            <p class="font-medium">{{ f.file }} <span class="text-muted-foreground font-normal">was skipped</span></p>
+            <p class="font-medium">
+              {{ f.file }} <span class="text-muted-foreground font-normal">was skipped</span>
+            </p>
             <p class="text-muted-foreground font-mono text-xs break-all">{{ f.error }}</p>
           </li>
         }
         @for (d of certs().attention; track d.domain) {
           <li>
-            <p class="font-medium">{{ d.domain }} <span class="text-muted-foreground font-normal">certificate {{ d.status }}</span></p>
+            <p class="font-medium">
+              {{ d.domain }}
+              <span class="text-muted-foreground font-normal">certificate {{ d.status }}</span>
+            </p>
             @if (d.last_error) {
-              <p class="text-muted-foreground font-mono text-xs break-all">{{ d.last_error.error }}</p>
+              <p class="text-muted-foreground font-mono text-xs break-all">
+                {{ d.last_error.error }}
+              </p>
             }
           </li>
         }

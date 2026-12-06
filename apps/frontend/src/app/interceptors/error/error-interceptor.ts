@@ -20,9 +20,14 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         auth.expired();
       } else if (!silent) {
         const message = err.error?.message;
-        toast.error(Array.isArray(message) ? message.join(' · ') : message || err.statusText || 'Request failed', {
-          description: err.headers.get('x-request-id') ?? undefined,
-        });
+        toast.error(
+          Array.isArray(message)
+            ? message.join(' · ')
+            : message || err.statusText || 'Request failed',
+          {
+            description: err.headers.get('x-request-id') ?? undefined,
+          },
+        );
       }
       return throwError(() => err);
     }),

@@ -28,11 +28,21 @@ export class AuditService {
   }
 
   /** Records one action; `details` must not contain secrets */
-  async log(action: string, target: string | null, details?: Record<string, unknown>, actor?: string) {
+  async log(
+    action: string,
+    target: string | null,
+    details?: Record<string, unknown>,
+    actor?: string,
+  ) {
     const active = this._cls.isActive();
     const entry: AuditEntry = {
       at: new Date().toISOString(),
-      actor: actor ?? (active ? this._cls.get<SessionUser | undefined>('user')?.name : undefined) ?? 'system',
+      actor:
+        actor ??
+        (active
+          ? this._cls.get<SessionUser | undefined>('user')?.name
+          : undefined) ??
+        'system',
       action,
       target,
       ...(details ? { details } : {}),

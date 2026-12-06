@@ -1,7 +1,13 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCopy, lucideKeyRound, lucidePlus, lucideQrCode, lucideTrash2 } from '@ng-icons/lucide';
+import {
+  lucideCopy,
+  lucideKeyRound,
+  lucidePlus,
+  lucideQrCode,
+  lucideTrash2,
+} from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmBadgeImports } from '@hyperultima/ui/badge';
 import { HlmButtonImports } from '@hyperultima/ui/button';

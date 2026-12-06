@@ -5,7 +5,8 @@ import { AuditService } from '../audit/audit.service.js';
 import { EngineService } from '../engine/engine.service.js';
 
 /** Where the image is published; only its public tag list is read */
-const TAGS_URL = 'https://hub.docker.com/v2/repositories/prabhjeetme/openjanus/tags?page_size=100';
+const TAGS_URL =
+  'https://hub.docker.com/v2/repositories/prabhjeetme/openjanus/tags?page_size=100';
 const CHECK_EVERY_MS = 6 * 3600_000;
 
 export interface UpdateInfo {
@@ -21,7 +22,11 @@ export interface UpdateInfo {
 @Injectable()
 export class SystemService {
   private readonly _logger = new Logger(SystemService.name);
-  private _cache: { at: number; latest: string | null; error: string | null } | null = null;
+  private _cache: {
+    at: number;
+    latest: string | null;
+    error: string | null;
+  } | null = null;
 
   constructor(
     private readonly _engine: EngineService,
@@ -54,22 +59,45 @@ export class SystemService {
   /** Compares the running version with the newest x.y.z tag on Docker Hub (cached 6 h) */
   private async update(current: string): Promise<UpdateInfo> {
     const enabled = this._config.get('ADMIN_UPDATE_CHECK', { infer: true });
-    if (!enabled) return { enabled, current, latest: null, available: false, checked_at: null, error: null };
+    if (!enabled)
+      return {
+        enabled,
+        current,
+        latest: null,
+        available: false,
+        checked_at: null,
+        error: null,
+      };
     if (!this._cache || Date.now() - this._cache.at > CHECK_EVERY_MS) {
       try {
-        const res = await fetch(TAGS_URL, { signal: AbortSignal.timeout(5000), headers: { 'User-Agent': 'openjanus-admin' } });
+        const res = await fetch(TAGS_URL, {
+          signal: AbortSignal.timeout(5000),
+          headers: { 'User-Agent': 'openjanus-admin' },
+        });
         if (!res.ok) throw new Error(`Docker Hub answered ${res.status}`);
         const body = (await res.json()) as { results?: { name: string }[] };
-        const versions = (body.results ?? []).map((t) => /^(\d+)\.(\d+)\.(\d+)-alpine$/.exec(t.name)).filter((m) => !!m);
+        const versions = (body.results ?? [])
+          .map((t) => /^(\d+)\.(\d+)\.(\d+)-alpine$/.exec(t.name))
+          .filter((m) => !!m);
         const newest = versions.sort((a, b) => compare(b, a))[0];
-        this._cache = { at: Date.now(), latest: newest ? `${newest[1]}.${newest[2]}.${newest[3]}` : null, error: null };
+        this._cache = {
+          at: Date.now(),
+          latest: newest ? `${newest[1]}.${newest[2]}.${newest[3]}` : null,
+          error: null,
+        };
       } catch (e: any) {
         this._logger.warn(`Update check failed: ${e?.message}`);
-        this._cache = { at: Date.now(), latest: null, error: 'Could not reach Docker Hub' };
+        this._cache = {
+          at: Date.now(),
+          latest: null,
+          error: 'Could not reach Docker Hub',
+        };
       }
     }
     const parsed = /^(\d+)\.(\d+)\.(\d+)/.exec(current);
-    const latest = this._cache.latest ? /^(\d+)\.(\d+)\.(\d+)/.exec(this._cache.latest) : null;
+    const latest = this._cache.latest
+      ? /^(\d+)\.(\d+)\.(\d+)/.exec(this._cache.latest)
+      : null;
     return {
       enabled,
       current,

@@ -13,7 +13,12 @@ export interface NginxStatus {
   applied_at: string;
   /** false when at least one file was skipped */
   ok: boolean;
-  files: { source: 'builtin' | 'admin' | 'file' | 'ui' | 'raw'; file: string; applied: boolean; error: string | null }[];
+  files: {
+    source: 'builtin' | 'admin' | 'file' | 'ui' | 'raw';
+    file: string;
+    applied: boolean;
+    error: string | null;
+  }[];
 }
 
 export interface CertificatesStatus {

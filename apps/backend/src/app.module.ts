@@ -2,7 +2,10 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ClsModule } from 'nestjs-cls';
 import { validate } from './common/environment/environment.validator.js';
-import { requestIdGenerator, requestLoggerSetup } from './common/logging/request-logger.js';
+import {
+  requestIdGenerator,
+  requestLoggerSetup,
+} from './common/logging/request-logger.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CertificatesModule } from './modules/certificates/certificates.module.js';
@@ -22,7 +25,12 @@ import { UsersModule } from './modules/users/users.module.js';
   imports: [
     ClsModule.forRoot({
       global: true,
-      middleware: { mount: true, generateId: true, idGenerator: requestIdGenerator, setup: requestLoggerSetup },
+      middleware: {
+        mount: true,
+        generateId: true,
+        idGenerator: requestIdGenerator,
+        setup: requestLoggerSetup,
+      },
     }),
     ConfigModule.forRoot({ isGlobal: true, validate, envFilePath: '.env' }),
     StateModule,

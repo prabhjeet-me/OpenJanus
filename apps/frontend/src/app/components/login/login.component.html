@@ -7,8 +7,8 @@
     @if (config()?.setup_required) {
       <h3 hlmCardTitle>Create the first admin</h3>
       <p hlmCardDescription>
-        Paste the one-time setup token from the container log (<code>docker logs openjanus</code>), or get a new one with
-        <code>docker exec openjanus openjanus admin setup-token</code>.
+        Paste the one-time setup token from the container log (<code>docker logs openjanus</code>),
+        or get a new one with <code>docker exec openjanus openjanus admin setup-token</code>.
       </p>
     } @else {
       <h3 hlmCardTitle>Sign in</h3>
@@ -18,7 +18,12 @@
 
   <div class="grid gap-4 px-(--card-spacing)">
     @if (error()) {
-      <p class="border-destructive/40 bg-destructive/10 text-destructive rounded-md border p-3 text-sm" role="alert">{{ error() }}</p>
+      <p
+        class="border-destructive/40 bg-destructive/10 text-destructive rounded-md border p-3 text-sm"
+        role="alert"
+      >
+        {{ error() }}
+      </p>
     }
 
     @if (config()?.setup_required) {
@@ -34,7 +39,13 @@
         </hlm-field>
         <hlm-field>
           <label hlmFieldLabel for="setup-password">Password</label>
-          <input hlmInput id="setup-password" type="password" formControlName="password" autocomplete="new-password" />
+          <input
+            hlmInput
+            id="setup-password"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+          />
           <hlm-field-error>At least 12 characters</hlm-field-error>
         </hlm-field>
         <button hlmBtn type="submit" [disabled]="busy()">Create admin and sign in</button>
@@ -44,11 +55,22 @@
         @if (step() === 'password') {
           <hlm-field>
             <label hlmFieldLabel for="login-username">Username</label>
-            <input hlmInput id="login-username" formControlName="username" autocomplete="username" />
+            <input
+              hlmInput
+              id="login-username"
+              formControlName="username"
+              autocomplete="username"
+            />
           </hlm-field>
           <hlm-field>
             <label hlmFieldLabel for="login-password">Password</label>
-            <input hlmInput id="login-password" type="password" formControlName="password" autocomplete="current-password" />
+            <input
+              hlmInput
+              id="login-password"
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+            />
           </hlm-field>
         } @else {
           <hlm-field>
@@ -65,7 +87,9 @@
             <hlm-field-error>6 digits from your authenticator app</hlm-field-error>
           </hlm-field>
         }
-        <button hlmBtn type="submit" [disabled]="busy()">{{ step() === 'code' ? 'Verify' : 'Sign in' }}</button>
+        <button hlmBtn type="submit" [disabled]="busy()">
+          {{ step() === 'code' ? 'Verify' : 'Sign in' }}
+        </button>
       </form>
 
       @if (config()?.oidc?.enabled) {

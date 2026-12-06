@@ -1,4 +1,11 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable, SetMetadata, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  SetMetadata,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { ClsService } from 'nestjs-cls';
@@ -27,10 +34,16 @@ export class SessionGuard implements CanActivate {
 
   async canActivate(ctx: ExecutionContext) {
     const req = ctx.switchToHttp().getRequest<Request>();
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers[CSRF_HEADER] !== '1') {
+    if (
+      !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
+      req.headers[CSRF_HEADER] !== '1'
+    ) {
       throw new ForbiddenException('Missing X-OpenJanus header');
     }
-    const isPublic = this._reflector.getAllAndOverride<boolean>(PUBLIC, [ctx.getHandler(), ctx.getClass()]);
+    const isPublic = this._reflector.getAllAndOverride<boolean>(PUBLIC, [
+      ctx.getHandler(),
+      ctx.getClass(),
+    ]);
     const user = await this._sessions.read(req);
     if (user) this._cls.set('user', user);
     if (isPublic) return true;

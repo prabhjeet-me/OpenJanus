@@ -1,6 +1,18 @@
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, OnApplicationBootstrap } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnApplicationBootstrap,
+} from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
-import { hashPassword, randomToken, safeEqual, sha256 } from '../auth/crypto.js';
+import {
+  hashPassword,
+  randomToken,
+  safeEqual,
+  sha256,
+} from '../auth/crypto.js';
 import { StateService } from '../state/state.service.js';
 
 /** A local admin account (admin/users.json) */
@@ -84,15 +96,24 @@ export class UsersService implements OnApplicationBootstrap {
   }
 
   async byUsername(username: string) {
-    return (await this.all()).find((a) => a.username === username.toLowerCase());
+    return (await this.all()).find(
+      (a) => a.username === username.toLowerCase(),
+    );
   }
 
   /** Issues a new setup token (replacing any previous one); only while no account exists */
   async newSetupToken(): Promise<string> {
-    if ((await this.all()).length) throw new ConflictException('An admin account already exists');
+    if ((await this.all()).length)
+      throw new ConflictException('An admin account already exists');
     const token = randomToken(18);
-    const expires = new Date(Date.now() + SETUP_TOKEN_HOURS * 3600_000).toISOString();
-    await this._state.write(this.setupFile, { hash: sha256(token), expires_at: expires } satisfies SetupToken, true);
+    const expires = new Date(
+      Date.now() + SETUP_TOKEN_HOURS * 3600_000,
+    ).toISOString();
+    await this._state.write(
+      this.setupFile,
+      { hash: sha256(token), expires_at: expires } satisfies SetupToken,
+      true,
+    );
     return token;
   }
 
@@ -101,16 +122,30 @@ export class UsersService implements OnApplicationBootstrap {
   }
 
   /** Creates the first account with a valid setup token, then burns the token */
-  async setup(token: string, username: string, password: string): Promise<Account> {
-    const saved = await this._state.read<SetupToken | null>(this.setupFile, null);
-    if (!saved || new Date(saved.expires_at) < new Date() || !safeEqual(sha256(token), saved.hash)) {
-      throw new BadRequestException('Setup token is invalid or expired. Get a new one: openjanus admin setup-token');
+  async setup(
+    token: string,
+    username: string,
+    password: string,
+  ): Promise<Account> {
+    const saved = await this._state.read<SetupToken | null>(
+      this.setupFile,
+      null,
+    );
+    if (
+      !saved ||
+      new Date(saved.expires_at) < new Date() ||
+      !safeEqual(sha256(token), saved.hash)
+    ) {
+      throw new BadRequestException(
+        'Setup token is invalid or expired. Get a new one: openjanus admin setup-token',
+      );
     }
     const account = await this._state.update<Account[], Account>(
       this.file,
       [],
       async (all) => {
-        if (all.length) throw new ConflictException('An admin account already exists');
+        if (all.length)
+          throw new ConflictException('An admin account already exists');
         const created = await this.build(username, password);
         return [[created], created];
       },
@@ -126,7 +161,8 @@ export class UsersService implements OnApplicationBootstrap {
       this.file,
       [],
       async (all) => {
-        if (all.some((a) => a.username === username.toLowerCase())) throw new ConflictException('Username already taken');
+        if (all.some((a) => a.username === username.toLowerCase()))
+          throw new ConflictException('Username already taken');
         const created = await this.build(username, password);
         return [[...all, created], created];
       },
@@ -135,7 +171,10 @@ export class UsersService implements OnApplicationBootstrap {
   }
 
   /** Changes one account (password, 2-step, last login); throws 404 when gone */
-  modify(id: string, change: (a: Account) => Promise<void> | void): Promise<Account> {
+  modify(
+    id: string,
+    change: (a: Account) => Promise<void> | void,
+  ): Promise<Account> {
     return this._state.update<Account[], Account>(
       this.file,
       [],
@@ -166,7 +205,10 @@ export class UsersService implements OnApplicationBootstrap {
       (all) => {
         const account = all.find((a) => a.id === id);
         if (!account) throw new NotFoundException('Account not found');
-        if (all.length === 1) throw new ConflictException('The last admin account cannot be removed');
+        if (all.length === 1)
+          throw new ConflictException(
+            'The last admin account cannot be removed',
+          );
         return [all.filter((a) => a.id !== id), account];
       },
       true,
@@ -174,12 +216,18 @@ export class UsersService implements OnApplicationBootstrap {
   }
 
   checkPassword(password: string) {
-    if (password.length < MIN_PASSWORD) throw new BadRequestException(`Password must have at least ${MIN_PASSWORD} characters`);
+    if (password.length < MIN_PASSWORD)
+      throw new BadRequestException(
+        `Password must have at least ${MIN_PASSWORD} characters`,
+      );
   }
 
   private async build(username: string, password: string): Promise<Account> {
     const name = username.toLowerCase();
-    if (!USERNAME_RE.test(name)) throw new BadRequestException('Username: 3-32 lowercase letters, digits, . _ -');
+    if (!USERNAME_RE.test(name))
+      throw new BadRequestException(
+        'Username: 3-32 lowercase letters, digits, . _ -',
+      );
     this.checkPassword(password);
     return {
       id: randomBytes(8).toString('hex'),

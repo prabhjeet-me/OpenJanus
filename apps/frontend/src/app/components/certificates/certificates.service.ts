@@ -38,12 +38,18 @@ export class CertificatesService {
 
   /** Requests one now, even after a recent failure (background) */
   issue(domain: string) {
-    return this._http.post<{ started: boolean }>(`${this._url}/${encodeURIComponent(domain)}/issue`, {});
+    return this._http.post<{ started: boolean }>(
+      `${this._url}/${encodeURIComponent(domain)}/issue`,
+      {},
+    );
   }
 
   /** Replaces a valid certificate now (background) */
   reissue(domain: string) {
-    return this._http.post<{ started: boolean }>(`${this._url}/${encodeURIComponent(domain)}/reissue`, {});
+    return this._http.post<{ started: boolean }>(
+      `${this._url}/${encodeURIComponent(domain)}/reissue`,
+      {},
+    );
   }
 
   /** Renews due certificates now (background) */

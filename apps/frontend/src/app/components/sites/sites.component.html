@@ -1,4 +1,7 @@
-<app-page-header title="Sites" description="Reverse proxies, static sites, redirects and TCP/UDP streams. Changes go live as soon as you save.">
+<app-page-header
+  title="Sites"
+  description="Reverse proxies, static sites, redirects and TCP/UDP streams. Changes go live as soon as you save."
+>
   <button hlmBtn (click)="edit()"><ng-icon name="lucidePlus" /> Site</button>
 </app-page-header>
 
@@ -22,27 +25,71 @@
               <tr hlmTr [class.opacity-60]="!s.enabled">
                 <td hlmTd>
                   <p class="font-medium">{{ label(s) }}</p>
-                  <p class="text-muted-foreground text-xs">{{ typeLabel(s) }}@if (s.aliases?.length) { · +{{ s.aliases?.length }} alias(es) }</p>
+                  <p class="text-muted-foreground text-xs">
+                    {{ typeLabel(s) }}
+                    @if (s.aliases?.length) {
+                      · +{{ s.aliases?.length }} alias(es)
+                    }
+                  </p>
                 </td>
-                <td hlmTd class="hidden max-w-64 truncate font-mono text-xs md:table-cell">{{ target(s) }}</td>
+                <td hlmTd class="hidden max-w-64 truncate font-mono text-xs md:table-cell">
+                  {{ target(s) }}
+                </td>
                 <td hlmTd class="hidden sm:table-cell">
-                  <span hlmBadge [variant]="s.access === 'public' ? 'secondary' : 'outline'">{{ accessLabel(s) }}</span>
+                  <span hlmBadge [variant]="s.access === 'public' ? 'secondary' : 'outline'">{{
+                    accessLabel(s)
+                  }}</span>
                 </td>
                 <td hlmTd>
-                  <span hlmBadge [variant]="states[s.state].variant" [hlmTooltip]="s.error ?? ''">{{ states[s.state].label }}</span>
+                  <span hlmBadge [variant]="states[s.state].variant" [hlmTooltip]="s.error ?? ''">{{
+                    states[s.state].label
+                  }}</span>
                   @if (s.error && s.state !== 'applied') {
-                    <p class="text-muted-foreground mt-1 max-w-72 truncate text-xs" [title]="s.error">{{ s.error }}</p>
+                    <p
+                      class="text-muted-foreground mt-1 max-w-72 truncate text-xs"
+                      [title]="s.error"
+                    >
+                      {{ s.error }}
+                    </p>
                   }
                 </td>
-                <td hlmTd><hlm-switch [checked]="s.enabled" (checkedChange)="toggle(s, $event)" [attr.aria-label]="'Enable ' + label(s)" /></td>
+                <td hlmTd>
+                  <hlm-switch
+                    [checked]="s.enabled"
+                    (checkedChange)="toggle(s, $event)"
+                    [attr.aria-label]="'Enable ' + label(s)"
+                  />
+                </td>
                 <td hlmTd class="text-right whitespace-nowrap">
-                  <button hlmBtn variant="ghost" size="icon-sm" [attr.aria-label]="'nginx configuration of ' + label(s)" hlmTooltip="nginx config" (click)="showConfig(s)">
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    [attr.aria-label]="'nginx configuration of ' + label(s)"
+                    hlmTooltip="nginx config"
+                    (click)="showConfig(s)"
+                  >
                     <ng-icon name="lucideFileCode" />
                   </button>
-                  <button hlmBtn variant="ghost" size="icon-sm" [attr.aria-label]="'Edit ' + label(s)" hlmTooltip="Edit" (click)="edit(s)">
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    [attr.aria-label]="'Edit ' + label(s)"
+                    hlmTooltip="Edit"
+                    (click)="edit(s)"
+                  >
                     <ng-icon name="lucidePencil" />
                   </button>
-                  <button hlmBtn variant="ghost" size="icon-sm" class="text-destructive" [attr.aria-label]="'Delete ' + label(s)" hlmTooltip="Delete" (click)="remove(s)">
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    class="text-destructive"
+                    [attr.aria-label]="'Delete ' + label(s)"
+                    hlmTooltip="Delete"
+                    (click)="remove(s)"
+                  >
                     <ng-icon name="lucideTrash2" />
                   </button>
                 </td>
@@ -56,21 +103,34 @@
     <div hlmEmpty class="animate-page rounded-xl border border-dashed py-14">
       <div hlmEmptyHeader>
         <div hlmEmptyTitle>No sites yet</div>
-        <div hlmEmptyDescription>Add a reverse proxy, a static site, a redirect or a TCP/UDP stream. Hand-written configs below keep working too.</div>
+        <div hlmEmptyDescription>
+          Add a reverse proxy, a static site, a redirect or a TCP/UDP stream. Hand-written configs
+          below keep working too.
+        </div>
       </div>
-      <div hlmEmptyContent><button hlmBtn (click)="edit()"><ng-icon name="lucidePlus" /> Add a site</button></div>
+      <div hlmEmptyContent>
+        <button hlmBtn (click)="edit()"><ng-icon name="lucidePlus" /> Add a site</button>
+      </div>
     </div>
   }
 
   <section hlmCard class="animate-page mt-6 overflow-hidden py-0">
     <div hlmCardHeader class="pt-6">
       <h3 hlmCardTitle>Configuration files</h3>
-      <p hlmCardDescription>Built-in servers, your files in <code>/etc/openjanus/conf</code> and <code>/etc/openjanus/stream</code>, and raw files from the Raw nginx page. Edit hand-written files on the server, then reload from the dashboard.</p>
+      <p hlmCardDescription>
+        Built-in servers, your files in <code>/etc/openjanus/conf</code> and
+        <code>/etc/openjanus/stream</code>, and raw files from the Raw nginx page. Edit hand-written
+        files on the server, then reload from the dashboard.
+      </p>
     </div>
     <div hlmTableContainer>
       <table hlmTable>
         <thead hlmTHead>
-          <tr hlmTr><th hlmTh>File</th><th hlmTh>Source</th><th hlmTh>State</th></tr>
+          <tr hlmTr>
+            <th hlmTh>File</th>
+            <th hlmTh>Source</th>
+            <th hlmTh>State</th>
+          </tr>
         </thead>
         <tbody hlmTBody>
           @for (f of d.files; track f.file) {
@@ -78,9 +138,13 @@
               <td hlmTd class="font-mono text-xs">{{ f.file }}</td>
               <td hlmTd class="capitalize">{{ f.source }}</td>
               <td hlmTd>
-                <span hlmBadge [variant]="f.applied ? 'default' : 'destructive'">{{ f.applied ? 'Live' : 'Skipped' }}</span>
+                <span hlmBadge [variant]="f.applied ? 'default' : 'destructive'">{{
+                  f.applied ? 'Live' : 'Skipped'
+                }}</span>
                 @if (f.error) {
-                  <p class="text-muted-foreground mt-1 font-mono text-xs break-all">{{ f.error }}</p>
+                  <p class="text-muted-foreground mt-1 font-mono text-xs break-all">
+                    {{ f.error }}
+                  </p>
                 }
               </td>
             </tr>
