@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1](https://github.com/prabhjeet-me/OpenJanus/compare/v2.0.0...v2.0.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* Server public key alignment + added copy button ([1657386](https://github.com/prabhjeet-me/OpenJanus/commit/1657386171554bcedbdbfb70c5a098d1c273e502))
+* WG public key UI ([e0120e9](https://github.com/prabhjeet-me/OpenJanus/commit/e0120e92b2eea74a2fbd899fcbf61599c483c852))
+
 ## [2.0.0](https://github.com/prabhjeet-me/OpenJanus/compare/v1.1.0...v2.0.0) (2026-12-05)
 
 
