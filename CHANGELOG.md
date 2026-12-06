@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.2](https://github.com/prabhjeet-me/OpenJanus/compare/v2.0.1...v2.0.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **frontend:** smaller key copy button, grouped select options ([e437987](https://github.com/prabhjeet-me/OpenJanus/commit/e4379877c20a9cc2e8442818726b05d6fcabb362))
+* **frontend:** smaller key copy button, grouped select options ([c96451b](https://github.com/prabhjeet-me/OpenJanus/commit/c96451b715f0a8140e5eecd11704b7eaffc2de6f))
+
 ## [2.0.1](https://github.com/prabhjeet-me/OpenJanus/compare/v2.0.0...v2.0.1) (2026-12-06)
 
 
