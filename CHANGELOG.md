@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.0](https://github.com/prabhjeet-me/OpenJanus/compare/v2.0.2...v2.1.0) (2026-12-07)
+
+
+### Features
+
+* **frontend:** account menu and theme toggle in the top bar ([a4d80ff](https://github.com/prabhjeet-me/OpenJanus/commit/a4d80ff4a42be950115e4f0b3f728eba5bc3932d))
+* **frontend:** account menu and theme toggle in the top bar ([0882aaf](https://github.com/prabhjeet-me/OpenJanus/commit/0882aaf6994d7a8581f316c7505277e3d2ea2a12))
+
 ## [2.0.2](https://github.com/prabhjeet-me/OpenJanus/compare/v2.0.1...v2.0.2) (2026-12-06)
 
 
