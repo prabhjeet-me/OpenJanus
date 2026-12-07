@@ -19,6 +19,7 @@
                 [routerLinkActiveOptions]="{ exact: !!item.exact }"
                 #rla="routerLinkActive"
                 [isActive]="rla.isActive"
+                (click)="sidebar.setOpenMobile(false)"
               >
                 <ng-icon [name]="item.icon" />
                 <span>{{ item.title }}</span>
@@ -41,31 +42,6 @@
         </div>
       </div>
     </hlm-sidebar-content>
-
-    <hlm-sidebar-footer>
-      <div class="flex items-center justify-between gap-2 px-2 pb-2">
-        <div class="min-w-0">
-          <p class="truncate text-sm font-medium">{{ auth.me()?.name }}</p>
-          <p class="text-muted-foreground truncate text-xs">
-            {{ auth.me()?.kind === 'oidc' ? 'Single sign-on' : 'Local account' }}
-          </p>
-        </div>
-        <div class="flex">
-          <button
-            hlmBtn
-            variant="ghost"
-            size="icon"
-            (click)="toggleTheme()"
-            [attr.aria-label]="dark() ? 'Light theme' : 'Dark theme'"
-          >
-            <ng-icon [name]="dark() ? 'lucideSun' : 'lucideMoon'" />
-          </button>
-          <button hlmBtn variant="ghost" size="icon" (click)="auth.logout()" aria-label="Sign out">
-            <ng-icon name="lucideLogOut" />
-          </button>
-        </div>
-      </div>
-    </hlm-sidebar-footer>
   </hlm-sidebar>
 
   <main hlmSidebarInset>
@@ -73,6 +49,16 @@
       class="bg-background/80 sticky top-0 z-10 flex h-12 items-center border-b px-4 backdrop-blur"
     >
       <button hlmSidebarTrigger><span class="sr-only">Toggle sidebar</span></button>
+      <div class="ms-auto flex items-center gap-2">
+        <hlm-theme-toggle />
+        @if (auth.me(); as me) {
+          <hlm-account-menu
+            [user]="{ name: me.name, email: me.kind === 'oidc' ? 'Single sign-on' : 'Local account' }"
+            [links]="links"
+            (signOut)="auth.logout()"
+          />
+        }
+      </div>
     </header>
     <div class="page-view mx-auto w-full max-w-6xl p-4 md:p-6">
       <router-outlet />

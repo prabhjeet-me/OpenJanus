@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCpu,
@@ -8,16 +8,14 @@ import {
   lucideGlobe,
   lucideSlidersHorizontal,
   lucideLayoutDashboard,
-  lucideLogOut,
-  lucideMoon,
   lucideScrollText,
   lucideSettings,
   lucideShieldCheck,
-  lucideSun,
   lucideWaypoints,
 } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@hyperultima/ui/button';
-import { HlmSidebarImports } from '@hyperultima/ui/sidebar';
+import { type AccountMenuLink, HlmAccountMenuImports } from '@hyperultima/ui/account-menu';
+import { HlmSidebarImports, HlmSidebarService } from '@hyperultima/ui/sidebar';
+import { HlmThemeToggleImports } from '@hyperultima/ui/theme-toggle';
 import { AuthService } from '../../common/services/auth/auth.service';
 
 interface NavItem {
@@ -27,7 +25,7 @@ interface NavItem {
   exact?: boolean;
 }
 
-/** Sidebar layout around every signed-in page */
+/** Sidebar layout around every signed-in page; theme and account at the top right */
 @Component({
   selector: 'app-shell',
   imports: [
@@ -37,7 +35,8 @@ interface NavItem {
     RouterLinkActive,
     NgIcon,
     HlmSidebarImports,
-    HlmButtonImports,
+    HlmThemeToggleImports,
+    HlmAccountMenuImports,
   ],
   providers: [
     provideIcons({
@@ -50,16 +49,15 @@ interface NavItem {
       lucideWaypoints,
       lucideScrollText,
       lucideSettings,
-      lucideLogOut,
-      lucideMoon,
-      lucideSun,
     }),
   ],
   templateUrl: './shell.component.html',
 })
 export class ShellComponent {
+  /** Closes the phone sidebar (a sheet) when a menu item is picked */
+  protected readonly sidebar = inject(HlmSidebarService);
   protected readonly auth = inject(AuthService);
-  protected readonly dark = signal(document.documentElement.classList.contains('dark'));
+  private readonly _router = inject(Router);
 
   protected readonly manage: NavItem[] = [
     { title: 'Dashboard', url: '/', icon: 'lucideLayoutDashboard', exact: true },
@@ -76,11 +74,8 @@ export class ShellComponent {
     { title: 'Settings', url: '/settings', icon: 'lucideSettings' },
   ];
 
-  /** Switches light / dark and remembers the choice */
-  toggleTheme() {
-    const dark = !this.dark();
-    this.dark.set(dark);
-    document.documentElement.classList.toggle('dark', dark);
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
-  }
+  /** Account menu: the admin's own settings (password, 2-step sign-in) */
+  protected readonly links: AccountMenuLink[] = [
+    { label: 'Settings', action: () => this._router.navigate(['/settings']), icon: 'lucideSettings' },
+  ];
 }

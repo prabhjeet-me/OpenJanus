@@ -9,4 +9,4 @@ allowBuilds:
   # Download telemetry pulled in by @nestjs/swagger; not needed to run
   "@scarf/scarf": false
 minimumReleaseAgeExclude:
-  - "@hyperultima/ui@0.1.1"
+  - "@hyperultima/ui@0.1.1 || 0.2.0"
