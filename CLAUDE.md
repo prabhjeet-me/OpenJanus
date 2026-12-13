@@ -65,6 +65,12 @@ OpenJanus: one Docker image with OpenResty (nginx), automatic Let's Encrypt cert
 - nginx reopens `/dev/stderr` (`error_log`): with Node's socket stdio that fails, so engine commands capture nginx output (`out=$(...)`) before printing it.
 - The devcontainer's Docker socket proxy (socat, 0.5 s half-close timeout) drops `docker exec`/`run` output arriving after stdin closes: keep stdin open (`< <(sleep 300)`) or use `-t` when running lab commands from the devcontainer.
 
+## README
+
+- The README has a table of every service the project runs and the address it listens on (`| Service | Address |`, with the login where there is one): the frontend, backend and API docs, Keycloak, Postgres, pgAdmin, Redis, the mail / SMS / WhatsApp catchers, the Notification Engine and any other container. For a production-only or library repo, list what it serves and where. Update the table in the same change that adds, removes or moves a service or port.
+
 ## Commits
 
+- **Don't commit by default.** Leave changes uncommitted in the working tree so the owner can review them first. When the work is done, list the changed files and propose the commit message. Commit only when the owner asks; that request covers only the changes it names.
+- Every commit message is a Conventional Commit chosen from the actual changes: `type(scope): summary`. `type` is one of `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `style` or `revert`. `scope` is the area changed (e.g. `frontend`, `backend`, a module name). Mark a breaking change with `!` and a `BREAKING CHANGE:` footer. Split unrelated changes into separate commits.
 - Never add a `Co-Authored-By: Claude` trailer or any other AI attribution to commit messages or pull request descriptions.
