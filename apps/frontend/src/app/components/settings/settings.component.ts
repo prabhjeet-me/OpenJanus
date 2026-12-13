@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { formatDate } from '@angular/common';
+import { Component, computed, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTrash2, lucideUserPlus } from '@ng-icons/lucide';
@@ -9,19 +9,19 @@ import { HlmButtonImports } from '@hyperultima/ui/button';
 import { HlmCardImports } from '@hyperultima/ui/card';
 import { HlmFieldImports } from '@hyperultima/ui/field';
 import { HlmInputImports } from '@hyperultima/ui/input';
-import { HlmTableImports } from '@hyperultima/ui/table';
 import { firstValueFrom } from 'rxjs';
 import { AgoPipe } from '../../common/pipes/ago.pipe';
 import { AuthService } from '../../common/services/auth/auth.service';
 import { ConfirmService } from '../../common/services/confirm/confirm.service';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { Admin, SettingsService, TotpSetup } from './settings.service';
+import { DataTableColumn, HlmDataTableImports } from '@hyperultima/ui/data-table';
 
 /** Own password and 2-step sign-in; other local admins */
 @Component({
   selector: 'app-settings',
   imports: [
-    DatePipe,
+    HlmDataTableImports,
     ReactiveFormsModule,
     NgIcon,
     AgoPipe,
@@ -31,7 +31,6 @@ import { Admin, SettingsService, TotpSetup } from './settings.service';
     HlmCardImports,
     HlmFieldImports,
     HlmInputImports,
-    HlmTableImports,
   ],
   providers: [provideIcons({ lucideUserPlus, lucideTrash2 })],
   templateUrl: './settings.component.html',
@@ -42,6 +41,20 @@ export class SettingsComponent implements OnInit {
   protected readonly auth = inject(AuthService);
   protected readonly local = computed(() => this.auth.me()?.kind === 'local');
   protected readonly admins = signal<Admin[]>([]);
+  /** Columns of the admin table */
+  protected readonly adminColumns: DataTableColumn<Admin>[] = [
+    { key: 'username', header: 'Username', sortable: true },
+    { key: 'totp', header: '2-step' },
+    { key: 'last_login_at', header: 'Last sign-in', hideBelow: 'sm' },
+    {
+      key: 'created_at',
+      header: 'Added',
+      value: (a) => formatDate(a.created_at, 'mediumDate', this._locale),
+      hideBelow: 'md',
+    },
+    { key: 'actions', header: '', align: 'end', class: 'w-16' },
+  ];
+  private readonly _locale = inject(LOCALE_ID);
   protected readonly totp = signal<TotpSetup | null>(null);
   protected readonly totpQr = computed(() => {
     const svg = this.totp()?.qr_svg;

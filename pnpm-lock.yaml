@@ -279,8 +279,8 @@ importers:
         specifier: ^22.2.0
         version: 22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@hyperultima/ui':
-        specifier: ^0.2.0
-        version: 0.2.0(c3747323a29958eeafed4abb9e47fffe)
+        specifier: ^0.4.0
+        version: 0.4.0(c3747323a29958eeafed4abb9e47fffe)
       '@ng-icons/core':
         specifier: ^32.2.0
         version: 32.5.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -1025,8 +1025,8 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@hyperultima/ui@0.2.0':
-    resolution: {integrity: sha512-eiCHeTMpKYJonaigz5pzauekJ8mrq+dUUNItoNedsoDIIn1SLjHQygO/C8/tvSZFCU0a99b4PCzkkGYqSFlLxQ==}
+  '@hyperultima/ui@0.4.0':
+    resolution: {integrity: sha512-Kzndz7Lbs8rkimx0joXb6KhrklqaEVClHTRX7fHCtT/7+Gil/IS2AId+qjNrtMlip1bQxPtwGjbMMEsmgsTdGw==}
     peerDependencies:
       '@angular/cdk': '>=22.0.0 <23.0.0'
       '@angular/common': ^22.2.0
@@ -2933,6 +2933,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -5117,7 +5118,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@hyperultima/ui@0.2.0(c3747323a29958eeafed4abb9e47fffe)':
+  '@hyperultima/ui@0.4.0(c3747323a29958eeafed4abb9e47fffe)':
     dependencies:
       '@angular/cdk': 22.0.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@angular/common': 22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)

@@ -1,8 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideChevronLeft,
   lucideCpu,
   lucideFileCode,
   lucideGlobe,
@@ -13,19 +14,21 @@ import {
   lucideShieldCheck,
   lucideWaypoints,
 } from '@ng-icons/lucide';
-import { type AccountMenuLink, HlmAccountMenuImports } from '@hyperultima/ui/account-menu';
+import { HlmBreadcrumbImports } from '@hyperultima/ui/breadcrumb';
+import { HlmButtonImports } from '@hyperultima/ui/button';
+import { HlmSeparatorImports } from '@hyperultima/ui/separator';
 import { HlmSidebarImports, HlmSidebarService } from '@hyperultima/ui/sidebar';
-import { HlmThemeToggleImports } from '@hyperultima/ui/theme-toggle';
-import { AuthService } from '../../common/services/auth/auth.service';
+import { HlmSkeletonImports } from '@hyperultima/ui/skeleton';
+import { BreadcrumbService } from '../../common/services/breadcrumb/breadcrumb.service';
+import { ThemeService } from '../../common/services/theme/theme.service';
+import { AccountMenuComponent } from '../account-menu/account-menu.component';
+import { CommandPaletteComponent } from '../command-palette/command-palette.component';
+import { MANAGE_NAV, SYSTEM_NAV } from './nav';
 
-interface NavItem {
-  title: string;
-  url: string;
-  icon: string;
-  exact?: boolean;
-}
-
-/** Sidebar layout around every signed-in page; theme and account at the top right */
+/**
+ * Sidebar layout around every signed-in page. Top bar: breadcrumbs (a back
+ * button on phones), the command palette and the account menu.
+ */
 @Component({
   selector: 'app-shell',
   imports: [
@@ -35,11 +38,16 @@ interface NavItem {
     RouterLinkActive,
     NgIcon,
     HlmSidebarImports,
-    HlmThemeToggleImports,
-    HlmAccountMenuImports,
+    HlmBreadcrumbImports,
+    HlmButtonImports,
+    HlmSeparatorImports,
+    HlmSkeletonImports,
+    AccountMenuComponent,
+    CommandPaletteComponent,
   ],
   providers: [
     provideIcons({
+      lucideChevronLeft,
       lucideLayoutDashboard,
       lucideGlobe,
       lucideFileCode,
@@ -56,26 +64,13 @@ interface NavItem {
 export class ShellComponent {
   /** Closes the phone sidebar (a sheet) when a menu item is picked */
   protected readonly sidebar = inject(HlmSidebarService);
-  protected readonly auth = inject(AuthService);
-  private readonly _router = inject(Router);
 
-  protected readonly manage: NavItem[] = [
-    { title: 'Dashboard', url: '/', icon: 'lucideLayoutDashboard', exact: true },
-    { title: 'Sites', url: '/sites', icon: 'lucideGlobe' },
-    { title: 'Certificates', url: '/certificates', icon: 'lucideShieldCheck' },
-    { title: 'VPN', url: '/vpn', icon: 'lucideWaypoints' },
-    { title: 'Raw nginx', url: '/raw', icon: 'lucideFileCode' },
-  ];
+  protected readonly manage = MANAGE_NAV;
+  protected readonly system = SYSTEM_NAV;
+  protected readonly crumbs = inject(BreadcrumbService);
 
-  protected readonly system: NavItem[] = [
-    { title: 'Configuration', url: '/configuration', icon: 'lucideSlidersHorizontal' },
-    { title: 'System', url: '/system', icon: 'lucideCpu' },
-    { title: 'Logs & activity', url: '/logs', icon: 'lucideScrollText' },
-    { title: 'Settings', url: '/settings', icon: 'lucideSettings' },
-  ];
-
-  /** Account menu: the admin's own settings (password, 2-step sign-in) */
-  protected readonly links: AccountMenuLink[] = [
-    { label: 'Settings', action: () => this._router.navigate(['/settings']), icon: 'lucideSettings' },
-  ];
+  constructor() {
+    // Applies the saved colour on every page
+    inject(ThemeService);
+  }
 }

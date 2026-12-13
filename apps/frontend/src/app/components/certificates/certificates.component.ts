@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { formatDate } from '@angular/common';
+import { Component, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -7,6 +7,7 @@ import {
   lucideInfo,
   lucidePlus,
   lucideRefreshCw,
+  lucideShieldCheck,
   lucideTrash2,
 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -18,7 +19,6 @@ import { HlmDropdownMenuImports } from '@hyperultima/ui/dropdown-menu';
 import { HlmEmptyImports } from '@hyperultima/ui/empty';
 import { HlmFieldImports } from '@hyperultima/ui/field';
 import { HlmInputImports } from '@hyperultima/ui/input';
-import { HlmTableImports } from '@hyperultima/ui/table';
 import { HlmTooltipImports } from '@hyperultima/ui/tooltip';
 import { firstValueFrom } from 'rxjs';
 import { DomainCertificate } from '../../common/dtos/status.dto';
@@ -26,6 +26,8 @@ import { ConfirmService } from '../../common/services/confirm/confirm.service';
 import { CodeDialogComponent, CodeDialogContext } from '../code-dialog/code-dialog.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { CertificatesResponse, CertificatesService } from './certificates.service';
+import { DataTableColumn, HlmDataTableImports } from '@hyperultima/ui/data-table';
+import { HlmButtonGroupImports } from '@hyperultima/ui/button-group';
 
 const STATUS: Record<
   DomainCertificate['status'],
@@ -51,7 +53,8 @@ const DOMAIN_RE = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$
 @Component({
   selector: 'app-certificates',
   imports: [
-    DatePipe,
+    HlmButtonGroupImports,
+    HlmDataTableImports,
     ReactiveFormsModule,
     NgIcon,
     PageHeaderComponent,
@@ -62,11 +65,17 @@ const DOMAIN_RE = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$
     HlmEmptyImports,
     HlmFieldImports,
     HlmInputImports,
-    HlmTableImports,
     HlmTooltipImports,
   ],
   providers: [
-    provideIcons({ lucideRefreshCw, lucidePlus, lucideTrash2, lucideEllipsis, lucideInfo }),
+    provideIcons({
+      lucideRefreshCw,
+      lucidePlus,
+      lucideTrash2,
+      lucideEllipsis,
+      lucideInfo,
+      lucideShieldCheck,
+    }),
   ],
   templateUrl: './certificates.component.html',
 })
@@ -75,8 +84,50 @@ export class CertificatesComponent implements OnInit {
   private readonly _dialog = inject(HlmDialogService);
   private readonly _confirm = inject(ConfirmService);
   protected readonly data = signal<CertificatesResponse | null>(null);
-  protected readonly status = STATUS;
-  protected readonly sources = SOURCES;
+  /** Columns of the domain table */
+  protected readonly columns: DataTableColumn<DomainCertificate>[] = [
+    { key: 'domain', header: 'Domain', sortable: true },
+    {
+      key: 'source',
+      header: 'From',
+      value: (c) => SOURCES[c.source],
+      hideBelow: 'sm',
+      sortable: true,
+    },
+    { key: 'status', header: 'Status', sortable: true },
+    {
+      key: 'expires',
+      header: 'Expires',
+      value: (c) => (c.not_after ? formatDate(c.not_after, 'mediumDate', this._locale) : null),
+      hideBelow: 'md',
+    },
+    { key: 'actions', header: '', align: 'end', class: 'w-40 whitespace-nowrap' },
+  ];
+  /** Columns of the table of every certificate on the server */
+  protected readonly certColumns: DataTableColumn<CertificatesResponse['certificates'][number]>[] =
+    [
+      { key: 'name', header: 'Name', class: 'font-medium', sortable: true },
+      {
+        key: 'domains',
+        header: 'Domains',
+        value: (c) => c.domains.join(', '),
+        hideBelow: 'sm',
+        class: 'max-w-80 truncate text-xs',
+      },
+      {
+        key: 'not_after',
+        header: 'Expires',
+        value: (c) => formatDate(c.not_after, 'mediumDate', this._locale),
+        hideBelow: 'md',
+      },
+      { key: 'actions', header: '', align: 'end', class: 'w-16' },
+    ];
+  private readonly _locale = inject(LOCALE_ID);
+
+  /** Label and badge variant of a domain's certificate status */
+  protected statusOf(c: DomainCertificate) {
+    return STATUS[c.status];
+  }
   protected readonly busy = signal<string | null>(null);
   protected readonly domain = new FormControl('', {
     nonNullable: true,

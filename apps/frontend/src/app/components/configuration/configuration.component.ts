@@ -12,6 +12,7 @@ import { HlmSwitchImports } from '@hyperultima/ui/switch';
 import { firstValueFrom } from 'rxjs';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { ConfigurationService, Setting, SettingsResponse } from './configuration.service';
+import { HlmSkeletonImports } from '@hyperultima/ui/skeleton';
 
 interface Field {
   name: string;
@@ -181,6 +182,7 @@ const GROUPS: { title: string; description: string; fields: Field[] }[] = [
 @Component({
   selector: 'app-configuration',
   imports: [
+    HlmSkeletonImports,
     ReactiveFormsModule,
     PageHeaderComponent,
     HlmBadgeImports,
