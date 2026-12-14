@@ -46,17 +46,58 @@
 
   <main hlmSidebarInset>
     <header
-      class="bg-background/80 sticky top-0 z-10 flex h-12 items-center border-b px-4 backdrop-blur"
+      class="bg-background/80 sticky top-0 z-10 flex h-12 items-center gap-2 border-b px-4 backdrop-blur"
     >
-      <button hlmSidebarTrigger><span class="sr-only">Toggle sidebar</span></button>
+      <button hlmSidebarTrigger class="-ms-1"><span class="sr-only">Toggle sidebar</span></button>
+      <div
+        hlmSeparator
+        orientation="vertical"
+        class="me-1 data-vertical:h-4 data-vertical:self-center max-md:hidden"
+      ></div>
+      <!-- Phones: no room for the trail, so a back button to the page one level up -->
+      @if (crumbs.parent(); as up) {
+        <a
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          class="md:hidden"
+          [routerLink]="up.url"
+          [attr.aria-label]="'Back to ' + (up.label ?? 'previous page')"
+        >
+          <ng-icon name="lucideChevronLeft" />
+        </a>
+      }
+      <!-- Trail of the current page; phones show only the page itself -->
+      <nav hlmBreadcrumb class="min-w-0 flex-1">
+        <ol hlmBreadcrumbList class="flex-nowrap">
+          @for (c of crumbs.crumbs(); track c.url; let last = $last) {
+            <li
+              hlmBreadcrumbItem
+              [class.min-w-0]="last"
+              [class.hidden]="!last"
+              [class.md:inline-flex]="!last"
+            >
+              @if (c.label === null) {
+                <hlm-skeleton class="h-4 w-20" />
+              } @else if (last) {
+                <span hlmBreadcrumbPage class="truncate">{{ c.label }}</span>
+              } @else {
+                <a hlmBreadcrumbLink [link]="c.url">{{ c.label }}</a>
+              }
+            </li>
+            @if (!last) {
+              <li hlmBreadcrumbSeparator class="hidden md:inline-flex"></li>
+            }
+          }
+        </ol>
+      </nav>
       <div class="ms-auto flex items-center gap-2">
-        <hlm-theme-toggle />
-        @if (auth.me(); as me) {
-          <hlm-account-menu
-            [user]="{ name: me.name, email: me.kind === 'oidc' ? 'Single sign-on' : 'Local account' }"
-            [links]="links"
-            (signOut)="auth.logout()"
-          />
+        <!-- Loaded after first paint (keeps them out of the initial bundle) -->
+        @defer (on idle) {
+          <app-command-palette />
+          <app-account-menu />
+        } @placeholder {
+          <span class="bg-muted size-8 rounded-full"></span>
         }
       </div>
     </header>

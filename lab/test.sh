@@ -212,6 +212,15 @@ wait_until 90 redirect_live
 expect "VPN-only redirect from the internet: 403" "403" "$(pub_code go.example.test /a)"
 expect "VPN-only redirect through the VPN keeps the path" "308 https://example.org/a?b=1" \
   "$(client curl -sk --max-time 10 -o /dev/null -w '%{http_code} %{redirect_url}' 'https://go.example.test/a?b=1')"
+# A public route on a VPN-only site: the route skips the VPN rule, the rest stays VPN-only
+api -o /dev/null -X PUT -d '{"type":"proxy","domain":"ui.example.test","upstream":"http://httpbin:8080","access":"vpn","routes":[{"path":"/anything/","upstream":"http://httpbin:8080","public":true}]}' "$API/sites/$site_id"
+site_vpn_only() { [ "$(pub_code ui.example.test /get)" = 403 ]; }
+wait_until 60 site_vpn_only
+expect "VPN-only proxy from the internet: 403" "403" "$(pub_code ui.example.test /get)"
+expect "its public route from the internet: 200" "200" "$(pub_code ui.example.test /anything/x)"
+expect "VPN-only proxy through the VPN: 200" "200" "$(vpn_code https://ui.example.test/get)"
+expect "route public flag must be a boolean" "400" \
+  "$(api_code -X POST -d '{"type":"proxy","domain":"bad.example.test","upstream":"http://httpbin:8080","access":"vpn","routes":[{"path":"/x/","upstream":"http://httpbin:8080","public":"yes"}]}' "$API/sites")"
 # The engine validates again: a tampered sites.json can't inject nginx syntax
 docker exec -u openjanus openjanus-lab sh -c 'f=/var/lib/openjanus/state/sites.json; jq ". + [{id:\"evil000\",type:\"proxy\",domain:\"evil.example.test\",upstream:\"http://x\\\"; } server { listen 9999\",access:\"public\"}]" $f > $f.t && mv $f.t $f'
 oj reload >/dev/null

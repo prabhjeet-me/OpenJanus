@@ -3,10 +3,14 @@
   description="WireGuard peers. VPN-only sites are reachable only from these devices."
 >
   @if (vpn()) {
-    <button hlmBtn variant="outline" (click)="rotateServerKey()">
-      <ng-icon name="lucideKeyRound" /> Rotate server keys
-    </button>
-    <button hlmBtn (click)="adding.set(true)"><ng-icon name="lucidePlus" /> Peer</button>
+    <div hlmButtonGroup>
+      <button hlmBtn variant="outline" (click)="rotateServerKey()">
+        <ng-icon name="lucideKeyRound" /> Rotate server keys
+      </button>
+      <button hlmBtn variant="outline" (click)="adding.set(true)">
+        <ng-icon name="lucidePlus" /> Peer
+      </button>
+    </div>
   }
 </app-page-header>
 
@@ -74,107 +78,100 @@
     </section>
   }
 
-  @if (v.peers.length) {
-    <section hlmCard class="animate-page overflow-hidden py-0">
-      <div hlmTableContainer>
-        <table hlmTable>
-          <thead hlmTHead>
-            <tr hlmTr>
-              <th hlmTh>Peer</th>
-              <th hlmTh>Status</th>
-              <th hlmTh class="hidden md:table-cell">Last handshake</th>
-              <th hlmTh class="hidden lg:table-cell">Traffic</th>
-              <th hlmTh>On</th>
-              <th hlmTh class="w-32"><span class="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody hlmTBody>
-            @for (p of v.peers; track p.name) {
-              <tr hlmTr [class.opacity-60]="!p.enabled">
-                <td hlmTd>
-                  <p class="font-medium">{{ p.name }}</p>
-                  <p class="text-muted-foreground text-xs">
-                    {{ p.ip }} · {{ p.source === 'env' ? 'WG_PEERS' : 'added here' }}
-                  </p>
-                  @if (p.note) {
-                    <p class="text-muted-foreground max-w-64 truncate text-xs" [title]="p.note">
-                      {{ p.note }}
-                    </p>
-                  }
-                </td>
-                <td hlmTd>
-                  <span hlmBadge [variant]="online(p) ? 'default' : 'secondary'">{{
-                    !p.enabled ? 'Disabled' : online(p) ? 'Online' : 'Offline'
-                  }}</span>
-                </td>
-                <td hlmTd class="hidden md:table-cell">{{ p.latest_handshake | ago }}</td>
-                <td hlmTd class="hidden text-xs lg:table-cell">
-                  ↓ {{ p.rx_bytes | bytes }} · ↑ {{ p.tx_bytes | bytes }}
-                </td>
-                <td hlmTd>
-                  <hlm-switch
-                    [checked]="p.enabled"
-                    [disabled]="p.source === 'env'"
-                    (checkedChange)="toggle(p, $event)"
-                    [attr.aria-label]="'Enable ' + p.name"
-                  />
-                </td>
-                <td hlmTd class="text-right whitespace-nowrap">
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    size="icon-sm"
-                    [attr.aria-label]="'Configuration of ' + p.name"
-                    hlmTooltip="QR code / config"
-                    (click)="showConfig(p)"
-                  >
-                    <ng-icon name="lucideQrCode" />
-                  </button>
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    size="icon-sm"
-                    [attr.aria-label]="'New keys for ' + p.name"
-                    hlmTooltip="Rotate keys"
-                    (click)="rotate(p)"
-                  >
-                    <ng-icon name="lucideKeyRound" />
-                  </button>
-                  @if (p.source === 'ui') {
-                    <button
-                      hlmBtn
-                      variant="ghost"
-                      size="icon-sm"
-                      class="text-destructive"
-                      [attr.aria-label]="'Revoke ' + p.name"
-                      hlmTooltip="Revoke"
-                      (click)="remove(p)"
-                    >
-                      <ng-icon name="lucideTrash2" />
-                    </button>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+  <hlm-data-table class="animate-page" [data]="v.peers" [columns]="columns">
+    <ng-template hlmDataTableCell="peer" let-p>
+      <div [class.opacity-60]="!p.enabled">
+        <p class="font-medium">{{ p.name }}</p>
+        <p class="text-muted-foreground text-xs">
+          {{ p.ip }} · {{ p.source === 'env' ? 'WG_PEERS' : 'added here' }}
+        </p>
+        @if (p.note) {
+          <p class="text-muted-foreground max-w-64 truncate text-xs" [title]="p.note">
+            {{ p.note }}
+          </p>
+        }
       </div>
-    </section>
+    </ng-template>
+    <ng-template hlmDataTableCell="status" let-p>
+      <span hlmBadge [variant]="online(p) ? 'default' : 'secondary'">{{
+        !p.enabled ? 'Disabled' : online(p) ? 'Online' : 'Offline'
+      }}</span>
+    </ng-template>
+    <ng-template hlmDataTableCell="handshake" let-p>{{ p.latest_handshake | ago }}</ng-template>
+    <ng-template hlmDataTableCell="traffic" let-p>
+      ↓ {{ p.rx_bytes | bytes }} · ↑ {{ p.tx_bytes | bytes }}
+    </ng-template>
+    <ng-template hlmDataTableCell="enabled" let-p>
+      <hlm-switch
+        [checked]="p.enabled"
+        [disabled]="p.source === 'env'"
+        (checkedChange)="toggle(p, $event)"
+        [attr.aria-label]="'Enable ' + p.name"
+      />
+    </ng-template>
+    <ng-template hlmDataTableCell="actions" let-p>
+      <div hlmButtonGroup class="justify-end">
+        <button
+          hlmBtn
+          variant="outline"
+          size="icon-sm"
+          [attr.aria-label]="'Configuration of ' + p.name"
+          hlmTooltip="QR code / config"
+          (click)="showConfig(p)"
+        >
+          <ng-icon name="lucideQrCode" />
+        </button>
+        <button
+          hlmBtn
+          variant="outline"
+          size="icon-sm"
+          [attr.aria-label]="'New keys for ' + p.name"
+          hlmTooltip="Rotate keys"
+          (click)="rotate(p)"
+        >
+          <ng-icon name="lucideKeyRound" />
+        </button>
+        @if (p.source === 'ui') {
+          <button
+            hlmBtn
+            variant="outline"
+            size="icon-sm"
+            class="text-destructive"
+            [attr.aria-label]="'Revoke ' + p.name"
+            hlmTooltip="Revoke"
+            (click)="remove(p)"
+          >
+            <ng-icon name="lucideTrash2" />
+          </button>
+        }
+      </div>
+    </ng-template>
+    <ng-template hlmDataTableEmpty>
+      <div hlmEmpty>
+        <div hlmEmptyHeader>
+          <div hlmEmptyMedia variant="icon"><ng-icon name="lucideWaypoints" /></div>
+          <div hlmEmptyTitle>No peers yet</div>
+          <div hlmEmptyDescription>Add a device (phone, laptop) to reach VPN-only sites.</div>
+        </div>
+        <div hlmEmptyContent>
+          <button hlmBtn (click)="adding.set(true)">
+            <ng-icon name="lucidePlus" /> Add a peer
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </hlm-data-table>
+  @if (v.peers.length) {
     <p class="text-muted-foreground mt-3 text-xs">
       Peers from WG_PEERS are changed in the container's environment; remove one there and restart
       to revoke it.
     </p>
-  } @else {
-    <div hlmEmpty class="animate-page rounded-xl border border-dashed py-14">
-      <div hlmEmptyHeader>
-        <div hlmEmptyTitle>No peers yet</div>
-        <div hlmEmptyDescription>Add a device (phone, laptop) to reach VPN-only sites.</div>
-      </div>
-      <div hlmEmptyContent>
-        <button hlmBtn (click)="adding.set(true)"><ng-icon name="lucidePlus" /> Add a peer</button>
-      </div>
-    </div>
   }
+} @else {
+  <div class="grid gap-6">
+    <hlm-skeleton class="h-24 w-full rounded-xl" />
+    <hlm-skeleton class="h-48 w-full rounded-xl" />
+  </div>
 }
 
 <hlm-dialog [state]="adding() ? 'open' : 'closed'" (closed)="adding.set(false)">

@@ -79,6 +79,7 @@ const routeGroup = (r?: Route) =>
     }),
     strip_path: new FormControl(r?.strip_path ?? false, { nonNullable: true }),
     websocket: new FormControl(r?.websocket ?? false, { nonNullable: true }),
+    public: new FormControl(r?.public ?? false, { nonNullable: true }),
   });
 
 /** One basic auth user; the password is required only for new users */
@@ -305,7 +306,12 @@ export class SiteDialogComponent {
           : [],
       routes:
         v.type === 'proxy'
-          ? v.routes.map((r) => ({ ...r, path: r.path.trim(), upstream: r.upstream.trim() }))
+          ? v.routes.map((r) => ({
+              ...r,
+              path: r.path.trim(),
+              upstream: r.upstream.trim(),
+              public: v.access !== 'public' && r.public,
+            }))
           : [],
       max_body_size: v.max_body_size,
       enabled: v.enabled,

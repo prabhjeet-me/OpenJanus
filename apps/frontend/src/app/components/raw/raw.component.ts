@@ -14,6 +14,7 @@ import { firstValueFrom } from 'rxjs';
 import { ConfirmService } from '../../common/services/confirm/confirm.service';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { RawFile, RawKind, RawService } from './raw.service';
+import { HlmSkeletonImports } from '@hyperultima/ui/skeleton';
 
 /** What a new http file starts with */
 const TEMPLATE = `server {
@@ -41,6 +42,7 @@ const TEMPLATE = `server {
 @Component({
   selector: 'app-raw',
   imports: [
+    HlmSkeletonImports,
     ReactiveFormsModule,
     NgIcon,
     PageHeaderComponent,

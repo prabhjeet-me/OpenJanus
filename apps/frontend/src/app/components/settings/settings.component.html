@@ -121,51 +121,42 @@
         <code>docker exec openjanus openjanus admin reset-password USER</code>
       </p>
     </div>
-    <div hlmTableContainer>
-      <table hlmTable>
-        <thead hlmTHead>
-          <tr hlmTr>
-            <th hlmTh>Username</th>
-            <th hlmTh>2-step</th>
-            <th hlmTh class="hidden sm:table-cell">Last sign-in</th>
-            <th hlmTh class="hidden md:table-cell">Added</th>
-            <th hlmTh class="w-16"></th>
-          </tr>
-        </thead>
-        <tbody hlmTBody>
-          @for (a of admins(); track a.id) {
-            <tr hlmTr>
-              <td hlmTd class="font-medium">
-                {{ a.username }}
-                @if (a.id === auth.me()?.id) {
-                  <span class="text-muted-foreground font-normal"> (you)</span>
-                }
-              </td>
-              <td hlmTd>
-                <span hlmBadge [variant]="a.totp_enabled ? 'default' : 'secondary'">{{
-                  a.totp_enabled ? 'On' : 'Off'
-                }}</span>
-              </td>
-              <td hlmTd class="hidden sm:table-cell">{{ a.last_login_at | ago }}</td>
-              <td hlmTd class="hidden md:table-cell">{{ a.created_at | date: 'mediumDate' }}</td>
-              <td hlmTd class="text-right">
-                @if (a.id !== auth.me()?.id) {
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    size="icon-sm"
-                    class="text-destructive"
-                    [attr.aria-label]="'Remove ' + a.username"
-                    (click)="removeAdmin(a)"
-                  >
-                    <ng-icon name="lucideTrash2" />
-                  </button>
-                }
-              </td>
-            </tr>
+    <div hlmCardContent>
+      <hlm-data-table
+        [data]="admins()"
+        [columns]="adminColumns"
+        [skeletonRows]="2"
+        emptyTitle="No local admins"
+      >
+        <ng-template hlmDataTableCell="username" let-a>
+          <span class="font-medium">{{ a.username }}</span>
+          @if (a.id === auth.me()?.id) {
+            <span class="text-muted-foreground"> (you)</span>
           }
-        </tbody>
-      </table>
+        </ng-template>
+        <ng-template hlmDataTableCell="totp" let-a>
+          <span hlmBadge [variant]="a.totp_enabled ? 'default' : 'secondary'">{{
+            a.totp_enabled ? 'On' : 'Off'
+          }}</span>
+        </ng-template>
+        <ng-template hlmDataTableCell="last_login_at" let-a>{{
+          a.last_login_at | ago
+        }}</ng-template>
+        <ng-template hlmDataTableCell="actions" let-a>
+          @if (a.id !== auth.me()?.id) {
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              class="text-destructive"
+              [attr.aria-label]="'Remove ' + a.username"
+              (click)="removeAdmin(a)"
+            >
+              <ng-icon name="lucideTrash2" />
+            </button>
+          }
+        </ng-template>
+      </hlm-data-table>
     </div>
     <form
       hlmCardContent

@@ -555,6 +555,14 @@
                   <label class="flex items-center gap-2"
                     >WebSockets <hlm-switch formControlName="websocket"
                   /></label>
+                  @if (access() !== 'public') {
+                    <label
+                      class="flex items-center gap-2"
+                      title="Reachable without the VPN / allowlist; blocked IPs and the password still apply"
+                      >Public (skip {{ access() === 'vpn' ? 'VPN only' : 'allowlist' }})
+                      <hlm-switch formControlName="public"
+                    /></label>
+                  }
                 </div>
               </div>
             }

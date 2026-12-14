@@ -7,6 +7,7 @@ import {
   lucidePlus,
   lucideQrCode,
   lucideTrash2,
+  lucideWaypoints,
 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmBadgeImports } from '@hyperultima/ui/badge';
@@ -17,7 +18,6 @@ import { HlmEmptyImports } from '@hyperultima/ui/empty';
 import { HlmFieldImports } from '@hyperultima/ui/field';
 import { HlmInputImports } from '@hyperultima/ui/input';
 import { HlmSwitchImports } from '@hyperultima/ui/switch';
-import { HlmTableImports } from '@hyperultima/ui/table';
 import { HlmTooltipImports } from '@hyperultima/ui/tooltip';
 import { firstValueFrom } from 'rxjs';
 import { PeerStatus, VpnStatus } from '../../common/dtos/status.dto';
@@ -27,11 +27,17 @@ import { ConfirmService } from '../../common/services/confirm/confirm.service';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { PeerConfigComponent } from './peer-config/peer-config.component';
 import { PeerConfig, PeersService } from './peers.service';
+import { DataTableColumn, HlmDataTableImports } from '@hyperultima/ui/data-table';
+import { HlmButtonGroupImports } from '@hyperultima/ui/button-group';
+import { HlmSkeletonImports } from '@hyperultima/ui/skeleton';
 
 /** WireGuard: server settings and peers (WG_PEERS read-only, UI peers editable) */
 @Component({
   selector: 'app-peers',
   imports: [
+    HlmSkeletonImports,
+    HlmButtonGroupImports,
+    HlmDataTableImports,
     ReactiveFormsModule,
     NgIcon,
     AgoPipe,
@@ -45,10 +51,18 @@ import { PeerConfig, PeersService } from './peers.service';
     HlmFieldImports,
     HlmInputImports,
     HlmSwitchImports,
-    HlmTableImports,
     HlmTooltipImports,
   ],
-  providers: [provideIcons({ lucidePlus, lucideQrCode, lucideTrash2, lucideKeyRound, lucideCopy })],
+  providers: [
+    provideIcons({
+      lucidePlus,
+      lucideQrCode,
+      lucideTrash2,
+      lucideKeyRound,
+      lucideCopy,
+      lucideWaypoints,
+    }),
+  ],
   templateUrl: './peers.component.html',
 })
 export class PeersComponent implements OnInit {
@@ -56,6 +70,15 @@ export class PeersComponent implements OnInit {
   private readonly _dialog = inject(HlmDialogService);
   private readonly _confirm = inject(ConfirmService);
   protected readonly vpn = signal<VpnStatus | null>(null);
+  /** Columns of the peer table */
+  protected readonly columns: DataTableColumn<PeerStatus>[] = [
+    { key: 'peer', header: 'Peer', value: (p) => p.name, sortable: true },
+    { key: 'status', header: 'Status' },
+    { key: 'handshake', header: 'Last handshake', hideBelow: 'md' },
+    { key: 'traffic', header: 'Traffic', hideBelow: 'lg', class: 'text-xs' },
+    { key: 'enabled', header: 'On' },
+    { key: 'actions', header: '', align: 'end', class: 'w-32 whitespace-nowrap' },
+  ];
   protected readonly off = signal(false);
   protected readonly adding = signal(false);
   protected readonly saving = signal(false);
