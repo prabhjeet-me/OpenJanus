@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.2.0](https://github.com/prabhjeet-me/OpenJanus/compare/v2.1.0...v2.2.0) (2026-12-14)
+
+
+### Features
+
+* **frontend:** breadcrumbs, command palette, theme row with custom colour, data tables, button groups ([d75d116](https://github.com/prabhjeet-me/OpenJanus/commit/d75d116f915822d02ea0fd217299d6a3e40773d7))
+* **sites:** let a route skip the site's VPN-only or allowlist access ([c312252](https://github.com/prabhjeet-me/OpenJanus/commit/c312252ea02a4a41163b0658773f74f123fbdad6))
+* **sites:** let a route skip the site's VPN-only or allowlist access ([dc76006](https://github.com/prabhjeet-me/OpenJanus/commit/dc7600668c037aab9e8178378fbba87de0f63923))
+
 ## [2.1.0](https://github.com/prabhjeet-me/OpenJanus/compare/v2.0.2...v2.1.0) (2026-12-07)
 
 
