@@ -236,6 +236,7 @@ export class SitesService {
         upstream: r.upstream,
         strip_path: r.strip_path ?? false,
         websocket: r.websocket ?? false,
+        public: r.public ?? false,
       })),
       intercept_errors: dto.intercept_errors ?? false,
       max_body_size: dto.max_body_size ?? '10m',

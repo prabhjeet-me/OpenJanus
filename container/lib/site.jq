@@ -79,6 +79,7 @@ def validate:
           | check(list(.routes) | all((.path | matches(path_re)) and .path != "/" and (.upstream | matches(upstream_re)));
               "routes: a path like /api and an upstream http(s)://host[:port]")
           | check(list(.routes) | map(.path) | length == (unique | length); "routes: each path once")
+          | check(list(.routes) | all(.public == null or (.public | type == "boolean")); "routes: public must be true or false")
         elif .type == "static" then
           check(.root | matches(folder_re); "folder must be a folder name under /srv/www")
         else
@@ -120,10 +121,12 @@ def proxy_header_lines($site):
     + ($defaults | map(select(.[0] | ascii_downcase | in($own) | not) | "proxy_set_header \(.[0]) \(.[1]);"))
     + ($own | to_entries | map("proxy_set_header \(.value[0]) \(.value[1]);"));
 
-# One proxied location: `/` or a route ({path, upstream, strip_path, websocket})
-def proxy_location($site; $path; $upstream; $strip; $ws; $n):
+# One proxied location: `/` or a route ({path, upstream, strip_path, websocket,
+# public}). A public route skips the site's VPN / allowlist rule only: blocked
+# IPs and the password still apply.
+def proxy_location($site; $path; $upstream; $strip; $ws; $public; $n):
   ["  location \(if $path == "/" then "/" else "^~ \($path)" end) {"]
-  + ($site | guard_lines("    "))
+  + ($site | if $public then .access = "public" else . end | guard_lines("    "))
   # A variable makes nginx resolve the upstream per request, so a stopped app
   # gives a 502 instead of stopping nginx from starting. Set before the rewrite:
   # "rewrite ... break" skips every rewrite-module directive after it (set too).
@@ -180,8 +183,8 @@ def render_proxy:
   . as $site
   | https_server(
       ["  client_max_body_size \(.max_body_size // "10m");", ""]
-      + proxy_location($site; "/"; .upstream; false; bool(.websocket); "")
-      + (list(.routes) | to_entries | map([""] + proxy_location($site; .value.path; .value.upstream; bool(.value.strip_path); bool(.value.websocket); "_\(.key)")) | add // [])
+      + proxy_location($site; "/"; .upstream; false; bool(.websocket); false; "")
+      + (list(.routes) | to_entries | map([""] + proxy_location($site; .value.path; .value.upstream; bool(.value.strip_path); bool(.value.websocket); bool(.value.public); "_\(.key)")) | add // [])
     );
 
 def render_static:

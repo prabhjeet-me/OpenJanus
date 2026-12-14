@@ -68,6 +68,8 @@ export interface Route {
   /** Send /api/users as /users */
   strip_path: boolean;
   websocket: boolean;
+  /** Reachable by everyone even when the site is VPN-only or allowlisted (blocked IPs and the password still apply) */
+  public: boolean;
 }
 
 /** A site managed in the admin UI (state/sites.json, rendered by the engine) */
@@ -194,6 +196,10 @@ export class RouteDto {
   @IsOptional()
   @IsBoolean()
   websocket?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  public?: boolean;
 }
 
 export class AuthUserDto {

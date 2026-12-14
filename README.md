@@ -206,7 +206,7 @@ Set `ADMIN_UI=true` and `ADMIN_DOMAIN=admin.example.com` (with a DNS record), th
 - **Sites**: reverse proxies, redirects, static files (from `/srv/www/<folder>`, optional SPA fallback) and TCP/UDP streams, each public, VPN only or limited to IP ranges. Certificates are requested automatically, and changes go live when you save. Your hand-written files are listed read-only with their status.
   - Extra names that redirect to the main domain, blocked IPs.
   - Response headers to add (e.g. a CSP) or hide, request headers for the app.
-  - Routes: other upstreams under a path (`/api/` → another app), optionally without the path prefix.
+  - Routes: other upstreams under a path (`/api/` → another app), optionally without the path prefix. On a VPN-only or allowlisted site a route can be made **public** (e.g. a webhook path): it skips the VPN / allowlist rule; blocked IPs and the password still apply.
   - Password protection (passwords are hashed by the engine, never shown again), a rate limit, timeouts, upload size, upstream Host, error pages, HSTS preload, no-cache.
   - A preview of the nginx config before saving, and the live config of each site.
 - **Certificates**: every domain's status, expiry and last error; request now, renew now (reissue), certificate details, revoke and delete; extra domains that only need a certificate.

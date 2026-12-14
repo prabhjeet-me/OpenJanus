@@ -14,6 +14,8 @@ export interface Route {
   upstream: string;
   strip_path?: boolean;
   websocket?: boolean;
+  /** Skips the site's VPN / allowlist rule for this path */
+  public?: boolean;
 }
 
 /** What the site form sends (fields of other types are ignored by the API) */
