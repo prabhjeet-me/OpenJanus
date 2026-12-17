@@ -1,8 +1,8 @@
 <div hlmSidebarWrapper>
   <hlm-sidebar>
     <hlm-sidebar-header>
-      <div class="flex items-center gap-2 px-2 pt-2">
-        <img src="favicon.svg" alt="" class="size-7" />
+      <div class="flex items-center gap-2 px-2 pt-2 pb-1">
+        <img src="favicon.svg" alt="" class="size-8 shrink-0" />
         <span class="font-semibold tracking-tight">OpenJanus</span>
       </div>
     </hlm-sidebar-header>
@@ -34,8 +34,6 @@
         <div hlmSidebarGroupContent>
           <ng-container *ngTemplateOutlet="nav; context: { $implicit: manage }" />
         </div>
-      </div>
-      <div hlmSidebarGroup>
         <div hlmSidebarGroupLabel>System</div>
         <div hlmSidebarGroupContent>
           <ng-container *ngTemplateOutlet="nav; context: { $implicit: system }" />
