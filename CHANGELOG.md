@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.3.0](https://github.com/prabhjeet-me/OpenJanus/compare/v2.2.0...v2.3.0) (2026-12-23)
+
+
+### Features
+
+* **frontend:** floating card layout from @hyperultima/ui 0.11 ([c944a1c](https://github.com/prabhjeet-me/OpenJanus/commit/c944a1ce50c4d7e5b46fd76a4790f72c86630218))
+
+
+### Bug Fixes
+
+* **frontend:** clear the command palette search when it opens ([7cba72a](https://github.com/prabhjeet-me/OpenJanus/commit/7cba72a85ff5d05eef44109a83edb92cb08b31f7))
+
 ## [2.2.0](https://github.com/prabhjeet-me/OpenJanus/compare/v2.1.0...v2.2.0) (2026-12-14)
 
 
