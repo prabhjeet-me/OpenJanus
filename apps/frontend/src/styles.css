@@ -238,30 +238,8 @@
   box-shadow: 0 8px 24px -12px oklch(0 0 0 / 35%);
 }
 
-/* Route changes (withViewTransitions): only the page area animates, the shell stays still */
-.page-view {
-  view-transition-name: page;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-::view-transition-old(page) {
-  animation: 0.18s ease-in both fade-out;
-}
-::view-transition-new(page) {
-  animation: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both rise-in;
-}
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  *,
-  ::view-transition-old(page),
-  ::view-transition-new(page) {
+  * {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
   }
