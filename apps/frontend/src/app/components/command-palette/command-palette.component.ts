@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -76,7 +76,7 @@ import { SiteView } from '../sites/sites.service.dto';
       [state]="open() ? 'open' : 'closed'"
       (stateChange)="open.set($event === 'open')"
     >
-      <hlm-command>
+      <hlm-command [(search)]="query">
         <hlm-command-input placeholder="Go to a page or a site…" />
         <hlm-command-list class="h-80 max-h-80">
           <div *hlmCommandEmptyState hlmCommandEmpty>No results found.</div>
@@ -115,6 +115,11 @@ export class CommandPaletteComponent {
   private readonly _sites = inject(SitesService);
   private readonly _router = inject(Router);
   protected readonly open = signal(false);
+  protected readonly query = signal('');
+  /** Every opening starts with an empty search (the dialog keeps its content between openings) */
+  private readonly _clearSearch = effect(() => {
+    if (this.open()) this.query.set('');
+  });
   protected readonly sites = signal<SiteView[]>([]);
   protected readonly pages = [...MANAGE_NAV, ...SYSTEM_NAV];
   /** Shortcut key shown in the field */
