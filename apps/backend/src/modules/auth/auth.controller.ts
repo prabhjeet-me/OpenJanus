@@ -162,7 +162,7 @@ export class AuthController {
     // Lax: the provider sends the browser back with a top-level GET
     res.cookie(
       OIDC_COOKIE,
-      this._sessions.sign(flow),
+      this._sessions.sign(OIDC_COOKIE, flow),
       this._sessions.cookieOptions(600_000, 'lax'),
     );
     res.redirect(url);
@@ -176,7 +176,10 @@ export class AuthController {
     @Res() res: Response,
     @Query('error') error?: string,
   ) {
-    const flow = this._sessions.verify<OidcFlow>(req.cookies?.[OIDC_COOKIE]);
+    const flow = this._sessions.verify<OidcFlow>(
+      OIDC_COOKIE,
+      req.cookies?.[OIDC_COOKIE],
+    );
     res.clearCookie(
       OIDC_COOKIE,
       this._sessions.cookieOptions(undefined, 'lax'),
