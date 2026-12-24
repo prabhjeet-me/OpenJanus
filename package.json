@@ -25,7 +25,7 @@
     "lint:frontend": "pnpm --filter frontend lint",
     "lint:pages": "pnpm --filter pages lint",
     "lint:shell": "./scripts/shellcheck.sh",
-    "test": "pnpm --filter backend test",
+    "test": "pnpm --filter backend test:cov",
     "lab:up": "./lab/lab.sh up",
     "lab:test": "./lab/test.sh",
     "lab:down": "./lab/lab.sh down",

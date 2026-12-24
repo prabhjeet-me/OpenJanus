@@ -43,7 +43,7 @@ COPY . .
 RUN pnpm build:pages && pnpm build:admin
 
 # Backend with production dependencies only (no native modules)
-RUN pnpm --filter backend deploy --prod --legacy /out/backend && rm -rf /out/backend/src
+RUN pnpm --filter backend deploy --prod --legacy /out/backend && rm -rf /out/backend/src /out/backend/test
 
 ###############################################################################
 # Stage 2 - Runtime

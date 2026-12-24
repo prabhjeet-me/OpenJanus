@@ -6,14 +6,17 @@
   "type": "module",
   "scripts": {
     "build": "nest build",
-    "format": "prettier --write \"src/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "pnpm start:dev",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "oxlint --type-aware src/",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "lint": "oxlint --type-aware src/ test/",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:cov": "vitest run --coverage",
+    "test:bugs": "BUGS=1 vitest run -t ', open]'",
+    "test:watch": "vitest --project unit"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
@@ -22,26 +25,29 @@
     "@nestjs/platform-express": "^12.6.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.10",
     "nestjs-cls": "^7.1.0",
+    "openid-client": "^6.9.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2",
-    "cookie-parser": "^1.4.7",
-    "openid-client": "^6.9.1"
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.15",
     "@nestjs/schematics": "^12.0.17",
     "@nestjs/testing": "^12.6.3",
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
+    "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "4.1.12",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.1",
+    "supertest": "^7.3.2",
     "typescript": "^6.0.3",
     "vite": "^8.4.0",
-    "vitest": "^4.1.12",
-    "@types/cookie-parser": "^1.4.10"
+    "vitest": "^4.1.12"
   },
   "description": "OpenJanus admin API"
 }
