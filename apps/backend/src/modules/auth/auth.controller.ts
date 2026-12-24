@@ -86,7 +86,7 @@ export class AuthController {
   ) {
     const username = dto.username.toLowerCase();
     const ip = req.ip ?? 'unknown';
-    this._limiter.check(ip, username);
+    const takeBack = this._limiter.attempt(ip, username);
 
     const account = await this._users.byUsername(username);
     // Same work and same message whether or not the account exists
@@ -96,31 +96,39 @@ export class AuthController {
         'scrypt$AAAAAAAAAAAAAAAAAAAAAA==$' + 'A'.repeat(86) + '==',
     );
     if (!account || !ok) {
-      this._limiter.fail(ip, username);
       await this._audit.log('auth.failed', username, { ip }, 'anonymous');
       throw new UnauthorizedException('Wrong username or password');
     }
-    let step: number | null = null;
-    if (account.totp_secret) {
-      if (!dto.code) return { totp_required: true };
-      step = matchTotp(account.totp_secret, dto.code);
-      // A code already used (replayed within its 30 s window) is refused too
-      if (step === null || step <= (account.totp_last_step ?? -1)) {
-        this._limiter.fail(ip, username);
-        await this._audit.log(
-          'auth.failed',
-          username,
-          { ip, reason: '2-step code' },
-          'anonymous',
-        );
-        throw new UnauthorizedException('Wrong 2-step code');
-      }
+    if (account.totp_secret && !dto.code) {
+      takeBack();
+      return { totp_required: true };
     }
+    const step = account.totp_secret
+      ? matchTotp(account.totp_secret, dto.code!)
+      : null;
+    let accepted = !account.totp_secret || step !== null;
+    if (accepted)
+      await this._users.modify(account.id, (a) => {
+        // A code already used (replayed within its 30 s window) is refused too;
+        // checked inside the write, so requests sent at once can't share a code
+        if (step !== null) {
+          accepted = step > (a.totp_last_step ?? -1);
+          if (!accepted) return;
+          a.totp_last_step = step;
+        }
+        a.last_login_at = new Date().toISOString();
+      });
+    if (!accepted) {
+      await this._audit.log(
+        'auth.failed',
+        username,
+        { ip, reason: '2-step code' },
+        'anonymous',
+      );
+      throw new UnauthorizedException('Wrong 2-step code');
+    }
+    takeBack();
     this._limiter.succeed(ip, username);
-    await this._users.modify(account.id, (a) => {
-      a.last_login_at = new Date().toISOString();
-      if (step !== null) a.totp_last_step = step;
-    });
     await this._sessions.start(res, {
       id: account.id,
       name: account.username,
@@ -154,18 +162,22 @@ export class AuthController {
     return { ...user, totp_enabled: !!account?.totp_secret };
   }
 
-  /** Redirects to the provider (GET: a plain link from the sign-in page) */
+  /** Redirects to the provider (GET: a plain link from the sign-in page; errors go back there) */
   @Public()
   @Get('oidc/start')
   async oidcStart(@Req() req: Request, @Res() res: Response) {
-    const { url, flow } = await this._oidc.start(this.callbackUrl(req));
-    // Lax: the provider sends the browser back with a top-level GET
-    res.cookie(
-      OIDC_COOKIE,
-      this._sessions.sign(OIDC_COOKIE, flow),
-      this._sessions.cookieOptions(600_000, 'lax'),
-    );
-    res.redirect(url);
+    try {
+      const { url, flow } = await this._oidc.start(this.callbackUrl(req));
+      // Lax: the provider sends the browser back with a top-level GET
+      res.cookie(
+        OIDC_COOKIE,
+        this._sessions.sign(OIDC_COOKIE, flow),
+        this._sessions.cookieOptions(600_000, 'lax'),
+      );
+      res.redirect(url);
+    } catch (e: any) {
+      this.loginError(res, e);
+    }
   }
 
   /** Provider callback: signs in and returns to the app (errors go to /login?error=...) */
@@ -201,10 +213,15 @@ export class AuthController {
       );
       res.redirect('/');
     } catch (e: any) {
-      res.redirect(
-        `/login?error=${encodeURIComponent(e?.message ?? 'Single sign-on failed')}`,
-      );
+      this.loginError(res, e);
     }
+  }
+
+  /** Back to the sign-in page, which shows the reason */
+  private loginError(res: Response, e: any) {
+    res.redirect(
+      `/login?error=${encodeURIComponent(e?.message || 'Single sign-on failed')}`,
+    );
   }
 
   /** https://<admin domain>/api/auth/oidc/callback (from the proxy's forwarded host) */

@@ -76,6 +76,7 @@ export class OidcService {
       );
     })().catch((e) => {
       this._config = undefined;
+      this._logger.error(`Provider not reachable: ${e?.message}`);
       throw e;
     });
     return this._config;

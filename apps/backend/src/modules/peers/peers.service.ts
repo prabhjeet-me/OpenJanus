@@ -101,8 +101,8 @@ export class PeersService {
         return [[...peers, created], created];
       },
     );
-    await this._engine.syncPeers();
     await this._audit.log('peer.created', peer.name, { ip: peer.ip });
+    await this._engine.syncPeers();
     return this.find(peer.name);
   }
 
@@ -116,7 +116,11 @@ export class PeersService {
       (peers) => {
         const current = peers.find((p) => p.name === name);
         if (!current) throw new NotFoundException('Peer not found');
-        if (dto.ip && dto.ip !== current.ip && all.some((p) => p.ip === dto.ip))
+        // `peers` too: another request may have taken the address since `all` was read
+        if (
+          dto.ip &&
+          [...all, ...peers].some((p) => p.name !== name && p.ip === dto.ip)
+        )
           throw new ConflictException(`${dto.ip} is already used`);
         const updated = {
           ...current,
@@ -125,16 +129,16 @@ export class PeersService {
           note:
             dto.note === undefined
               ? current.note
-              : dto.note.trim() || undefined,
+              : dto.note?.trim() || undefined,
         };
         return [peers.map((p) => (p.name === name ? updated : p)), updated];
       },
     );
-    await this._engine.syncPeers();
     await this._audit.log('peer.updated', name, {
       ip: peer.ip,
       enabled: peer.enabled,
     });
+    await this._engine.syncPeers();
     return this.find(name);
   }
 
@@ -148,8 +152,8 @@ export class PeersService {
         throw new NotFoundException('Peer not found');
       return [peers.filter((p) => p.name !== name), undefined];
     });
-    await this._engine.syncPeers();
     await this._audit.log('peer.revoked', name);
+    await this._engine.syncPeers();
   }
 
   /** Client configuration (contains the peer's private key) and its QR code */

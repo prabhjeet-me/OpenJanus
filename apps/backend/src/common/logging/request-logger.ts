@@ -8,9 +8,13 @@ export const REQUEST_ID_HEADER = 'X-Request-Id';
 
 const logger = new Logger('HTTP');
 
-/** Reuse an incoming request id (e.g. from a proxy) or create a new one */
-export const requestIdGenerator = (req: Request) =>
-  (req.headers[REQUEST_ID_HEADER.toLowerCase()] as string) || randomUUID();
+/** Reuse an incoming request id (e.g. from a proxy) or create a new one; anything odd stays out of the log */
+export const requestIdGenerator = (req: Request) => {
+  const id = req.headers[REQUEST_ID_HEADER.toLowerCase()];
+  return typeof id === 'string' && /^[\w.:-]{1,80}$/.test(id)
+    ? id
+    : randomUUID();
+};
 
 /** Sets the request id header and logs each request once it finishes */
 export const requestLoggerSetup = (
@@ -27,7 +31,8 @@ export const requestLoggerSetup = (
     const message = [
       `[${id}]`,
       req.method,
-      req.originalUrl,
+      // The provider's answer carries a sign-in code
+      req.originalUrl.replace(/^(\/api\/auth\/oidc\/callback)\?.*/i, '$1'),
       res.statusCode,
       `${Date.now() - start}ms`,
       who,

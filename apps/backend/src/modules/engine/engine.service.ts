@@ -51,13 +51,21 @@ export class EngineService {
           reject(new BadGatewayException(detail));
         },
       );
+      // It may exit without reading its input (EPIPE): the callback above reports why
+      child.stdin?.on('error', () => {});
       child.stdin?.end(options.input ?? '');
     });
   }
 
-  /** Runs a command that prints JSON */
+  /** Runs a command that prints JSON (anything else is a 502) */
   async json<T>(args: string[], input?: string): Promise<T> {
-    return JSON.parse(await this.exec(args, { input })) as T;
+    const output = await this.exec(args, { input });
+    try {
+      return JSON.parse(output) as T;
+    } catch {
+      this._logger.error(`openjanus ${args.join(' ')}: not JSON`);
+      throw new BadGatewayException('The engine gave an unreadable answer');
+    }
   }
 
   status() {

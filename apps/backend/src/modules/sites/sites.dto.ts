@@ -301,6 +301,7 @@ export class SiteDto {
 
   @ValidateIf((o: SiteDto) => o.access === 'allowlist')
   @IsArray()
+  @ArrayMinSize(1)
   @ArrayMaxSize(100)
   @Matches(CIDR_RE, {
     each: true,
