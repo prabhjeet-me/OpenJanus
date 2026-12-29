@@ -1,3 +1,4 @@
+import { HlmTableImports } from '@spartan-ng/helm/table';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -10,15 +11,15 @@ import {
   lucideWaypoints,
 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
-import { HlmBadgeImports } from '@hyperultima/ui/badge';
-import { HlmButtonImports } from '@hyperultima/ui/button';
-import { HlmCardImports } from '@hyperultima/ui/card';
-import { HlmDialogImports, HlmDialogService } from '@hyperultima/ui/dialog';
-import { HlmEmptyImports } from '@hyperultima/ui/empty';
-import { HlmFieldImports } from '@hyperultima/ui/field';
-import { HlmInputImports } from '@hyperultima/ui/input';
-import { HlmSwitchImports } from '@hyperultima/ui/switch';
-import { HlmTooltipImports } from '@hyperultima/ui/tooltip';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmDialogImports, HlmDialogService } from '@spartan-ng/helm/dialog';
+import { HlmEmptyImports } from '@spartan-ng/helm/empty';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { firstValueFrom } from 'rxjs';
 import { PeerStatus, VpnStatus } from '../../common/dtos/status.dto';
 import { AgoPipe } from '../../common/pipes/ago.pipe';
@@ -27,9 +28,8 @@ import { ConfirmService } from '../../common/services/confirm/confirm.service';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { PeerConfigComponent } from './peer-config/peer-config.component';
 import { PeerConfig, PeersService } from './peers.service';
-import { DataTableColumn, HlmDataTableImports } from '@hyperultima/ui/data-table';
-import { HlmButtonGroupImports } from '@hyperultima/ui/button-group';
-import { HlmSkeletonImports } from '@hyperultima/ui/skeleton';
+import { HlmButtonGroupImports } from '@spartan-ng/helm/button-group';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 /** WireGuard: server settings and peers (WG_PEERS read-only, UI peers editable) */
 @Component({
@@ -37,7 +37,7 @@ import { HlmSkeletonImports } from '@hyperultima/ui/skeleton';
   imports: [
     HlmSkeletonImports,
     HlmButtonGroupImports,
-    HlmDataTableImports,
+    HlmTableImports,
     ReactiveFormsModule,
     NgIcon,
     AgoPipe,
@@ -70,15 +70,6 @@ export class PeersComponent implements OnInit {
   private readonly _dialog = inject(HlmDialogService);
   private readonly _confirm = inject(ConfirmService);
   protected readonly vpn = signal<VpnStatus | null>(null);
-  /** Columns of the peer table */
-  protected readonly columns: DataTableColumn<PeerStatus>[] = [
-    { key: 'peer', header: 'Peer', value: (p) => p.name, sortable: true },
-    { key: 'status', header: 'Status' },
-    { key: 'handshake', header: 'Last handshake', hideBelow: 'md' },
-    { key: 'traffic', header: 'Traffic', hideBelow: 'lg', class: 'text-xs' },
-    { key: 'enabled', header: 'On' },
-    { key: 'actions', header: '', align: 'end', class: 'w-32 whitespace-nowrap' },
-  ];
   protected readonly off = signal(false);
   protected readonly adding = signal(false);
   protected readonly saving = signal(false);

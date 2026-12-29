@@ -5,7 +5,7 @@
 
 @if (update(); as u) {
   @if (u.available) {
-    <section hlmCard class="animate-page mb-6 border-amber-500/40">
+    <section hlmCard class="mb-6 border-amber-500/40">
       <div hlmCardHeader>
         <h3 hlmCardTitle>OpenJanus {{ u.latest }} is available</h3>
         <p hlmCardDescription>
@@ -17,7 +17,7 @@
   }
 }
 
-<div class="animate-page grid gap-6 lg:grid-cols-2">
+<div class="grid gap-6 lg:grid-cols-2">
   <section hlmCard>
     <div hlmCardHeader>
       <h3 hlmCardTitle>Versions</h3>

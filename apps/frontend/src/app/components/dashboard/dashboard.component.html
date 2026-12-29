@@ -8,37 +8,72 @@
 </app-page-header>
 
 @if (status(); as s) {
-  <div class="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-    <section hlmCard>
-      <div hlmCardHeader><h3 hlmCardTitle>Services</h3></div>
-      <ul hlmCardContent class="grid gap-2 text-sm">
-        @for (svc of services(); track svc.name) {
-          <li class="flex items-center justify-between">
-            {{ svc.name }}
-            <span
-              class="flex items-center gap-1"
-              [class.text-emerald-600]="svc.ok"
-              [class.text-destructive]="!svc.ok"
-            >
-              <ng-icon [name]="svc.ok ? 'lucideCircleCheck' : 'lucideCircleX'" size="16" />{{
-                svc.ok ? 'Running' : 'Down'
-              }}
-            </span>
-          </li>
-        }
-      </ul>
-    </section>
+  @if (problems().length) {
+    <div hlmAlert variant="destructive">
+      <ng-icon name="lucideCircleAlert" />
+      <h3 hlmAlertTitle>
+        {{ problems().length }} {{ problems().length === 1 ? 'thing needs' : 'things need' }}
+        attention
+      </h3>
+      <div hlmAlertDescription>
+        <ul class="mt-2 grid gap-3">
+          @for (p of problems(); track $index) {
+            <li class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <p class="text-foreground font-medium">{{ p.title }}</p>
+                @if (p.detail) {
+                  <p class="text-muted-foreground font-mono text-xs break-all">{{ p.detail }}</p>
+                }
+              </div>
+              @if (p.request) {
+                <button
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  (click)="request(p.request)"
+                  [disabled]="requesting() === p.request"
+                >
+                  Request now
+                </button>
+              } @else if (p.link) {
+                <a
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  class="text-foreground! no-underline!"
+                  [routerLink]="p.link.url"
+                  [queryParams]="p.link.query"
+                  >{{ p.link.label }}</a
+                >
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  } @else {
+    <div hlmAlert>
+      <ng-icon name="lucideCircleCheck" />
+      <h3 hlmAlertTitle>All good</h3>
+      <p hlmAlertDescription>
+        Running: {{ running() }} · configuration applied {{ s.nginx?.applied_at | ago }}
+      </p>
+    </div>
+  }
 
+  <div class="mt-4 grid gap-4 md:grid-cols-3">
     <a hlmCard class="lift" routerLink="/sites">
-      <div hlmCardHeader><h3 hlmCardTitle>Configuration</h3></div>
+      <div hlmCardHeader><h3 hlmCardTitle>Sites</h3></div>
       <div hlmCardContent>
-        <p class="text-3xl font-semibold">{{ applied() }}</p>
-        <p class="text-muted-foreground text-sm">
-          files live · applied {{ s.nginx?.applied_at | ago }}
+        <p class="text-3xl font-semibold">
+          {{ siteCounts().live }} <span class="text-muted-foreground text-lg">live</span>
         </p>
-        @if (skipped().length) {
-          <span hlmBadge variant="destructive" class="mt-3">{{ skipped().length }} skipped</span>
-        }
+        <p class="text-muted-foreground text-sm">
+          {{ siteCounts().failing }} failing
+          @if (siteCounts().pending) {
+            · {{ siteCounts().pending }} waiting for a certificate
+          }
+        </p>
       </div>
     </a>
 
@@ -47,13 +82,13 @@
       <div hlmCardContent>
         <p class="text-3xl font-semibold">
           {{ certs().valid }}<span class="text-muted-foreground text-lg">/{{ certs().total }}</span>
+          <span class="text-muted-foreground text-lg"> valid</span>
         </p>
-        <p class="text-muted-foreground text-sm">domains with a valid certificate</p>
-        @if (certs().attention.length) {
-          <span hlmBadge variant="outline" class="mt-3 border-amber-500/50 text-amber-600"
-            >{{ certs().attention.length }} need attention</span
-          >
-        }
+        <p class="text-muted-foreground text-sm">
+          {{
+            certs().next === null ? 'none issued yet' : 'next expiry in ' + certs().next + ' days'
+          }}
+        </p>
       </div>
     </a>
 
@@ -62,9 +97,10 @@
       <div hlmCardContent>
         @if (vpn(); as v) {
           <p class="text-3xl font-semibold">
-            {{ online() }}<span class="text-muted-foreground text-lg">/{{ v.peers.length }}</span>
+            {{ onlineCount()
+            }}<span class="text-muted-foreground text-lg">/{{ v.peers.length }} online</span>
           </p>
-          <p class="text-muted-foreground text-sm">peers online · {{ v.endpoint }}:{{ v.port }}</p>
+          <p class="text-muted-foreground text-sm">{{ v.endpoint }}:{{ v.port }}</p>
         } @else {
           <p class="text-muted-foreground text-sm">
             Off. Set <code>VPN_ENDPOINT</code> to enable WireGuard.
@@ -74,42 +110,97 @@
     </a>
   </div>
 
-  @if (skipped().length || certs().attention.length) {
-    <section hlmCard class="animate-page mt-6">
-      <div hlmCardHeader>
-        <h3 hlmCardTitle class="flex items-center gap-2">
-          <ng-icon name="lucideCircleAlert" class="text-amber-500" /> Needs attention
-        </h3>
+  <div class="mt-4 grid gap-4 lg:grid-cols-2">
+    <section hlmCard>
+      <div hlmCardHeader><h3 hlmCardTitle>Expiring soonest</h3></div>
+      <div hlmCardContent>
+        @if (expiring().length) {
+          <div hlmTableContainer>
+            <table hlmTable>
+              <tbody hlmTBody>
+                @for (d of expiring(); track d.domain) {
+                  <tr hlmTr>
+                    <td hlmTd class="max-w-48 truncate">{{ d.domain }}</td>
+                    <td hlmTd class="text-muted-foreground text-right">{{ d.days_left }} days</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="text-muted-foreground text-sm">No certificates yet.</p>
+        }
       </div>
-      <ul hlmCardContent class="grid gap-3 text-sm">
-        @for (f of skipped(); track f.file) {
-          <li>
-            <p class="font-medium">
-              {{ f.file }} <span class="text-muted-foreground font-normal">was skipped</span>
-            </p>
-            <p class="text-muted-foreground font-mono text-xs break-all">{{ f.error }}</p>
-          </li>
-        }
-        @for (d of certs().attention; track d.domain) {
-          <li>
-            <p class="font-medium">
-              {{ d.domain }}
-              <span class="text-muted-foreground font-normal">certificate {{ d.status }}</span>
-            </p>
-            @if (d.last_error) {
-              <p class="text-muted-foreground font-mono text-xs break-all">
-                {{ d.last_error.error }}
-              </p>
-            }
-          </li>
-        }
-      </ul>
     </section>
-  }
+
+    <section hlmCard>
+      <div hlmCardHeader><h3 hlmCardTitle>Devices</h3></div>
+      <div hlmCardContent>
+        @if (devices().length) {
+          <div hlmTableContainer>
+            <table hlmTable>
+              <tbody hlmTBody>
+                @for (p of devices(); track p.name) {
+                  <tr hlmTr>
+                    <td hlmTd class="max-w-40 truncate">{{ p.name }}</td>
+                    <td hlmTd>
+                      @if (!p.enabled) {
+                        <span hlmBadge variant="secondary">Disabled</span>
+                      } @else if (online(p.latest_handshake)) {
+                        <span hlmBadge>Online</span>
+                      } @else {
+                        <span class="text-muted-foreground">{{ p.latest_handshake | ago }}</span>
+                      }
+                    </td>
+                    <td hlmTd class="text-muted-foreground text-right text-xs">
+                      ↓ {{ p.rx_bytes | bytes }} · ↑ {{ p.tx_bytes | bytes }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="text-muted-foreground text-sm">No devices yet.</p>
+        }
+      </div>
+    </section>
+  </div>
+
+  <section hlmCard class="mt-4">
+    <div hlmCardHeader><h3 hlmCardTitle>Recent activity</h3></div>
+    <div hlmCardContent>
+      @if (activity().length) {
+        <div hlmTableContainer>
+          <table hlmTable>
+            <tbody hlmTBody>
+              @for (e of activity(); track $index) {
+                <tr hlmTr>
+                  <td hlmTd class="text-muted-foreground w-32 whitespace-nowrap">
+                    {{ e.at | ago }}
+                  </td>
+                  <td hlmTd class="w-32">{{ e.actor }}</td>
+                  <td hlmTd>
+                    <span class="font-mono text-xs">{{ e.action }}</span> {{ e.target }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="text-muted-foreground text-sm">Nothing recorded yet.</p>
+      }
+    </div>
+  </section>
 } @else {
-  <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-    @for (i of [1, 2, 3, 4]; track i) {
-      <hlm-skeleton class="h-36 rounded-xl" />
-    }
+  <div class="grid gap-4">
+    <hlm-skeleton class="h-16 rounded-xl" />
+    <div class="grid gap-4 md:grid-cols-3">
+      @for (i of [1, 2, 3]; track i) {
+        <hlm-skeleton class="h-32 rounded-xl" />
+      }
+    </div>
+    <hlm-skeleton class="h-48 rounded-xl" />
   </div>
 }

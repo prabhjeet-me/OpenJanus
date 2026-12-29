@@ -1,7 +1,8 @@
 import { DOCUMENT, effect, inject, Service, signal } from '@angular/core';
-import { HlmThemeService } from '@hyperultima/ui/theme-toggle';
 
 export const THEME_COLORS = ['zinc', 'blue', 'emerald', 'rose', 'amber', 'violet'] as const;
+export const THEME_MODES = ['system', 'light', 'dark'] as const;
+export type ThemeMode = (typeof THEME_MODES)[number];
 /** A preset palette, or `custom` (the hex in `customColor`) */
 export type ThemeColor = (typeof THEME_COLORS)[number] | 'custom';
 
@@ -21,16 +22,20 @@ export const foregroundFor = (hex: string) => {
 /**
  * The colour palette (localStorage `theme-color`, `data-theme` on <html>);
  * `custom` stores its hex in `theme-custom` and sets the primary tokens
- * inline. Light / dark / system is the kit's HlmThemeService (localStorage
- * `theme`), switched in the account menu, started here so it applies on
- * every page. index.html applies all three keys before Angular boots (no
+ * inline. Light / dark / system is `mode` (localStorage
+ * `theme`). Both are switched in the account menu. index.html applies all three keys before Angular boots (no
  * flash).
  */
 @Service()
 export class ThemeService {
   private readonly _root = inject(DOCUMENT).documentElement;
-  /** Light / dark / system */
-  readonly mode = inject(HlmThemeService);
+  private readonly _media = inject(DOCUMENT).defaultView?.matchMedia?.(
+    '(prefers-color-scheme: dark)',
+  );
+  private readonly _systemDark = signal(!!this._media?.matches);
+
+  /** Light / dark / system (the `dark` class on <html>) */
+  readonly mode = signal<ThemeMode>((localStorage.getItem('theme') as ThemeMode) || 'system');
 
   readonly color = signal<ThemeColor>(
     (localStorage.getItem('theme-color') as ThemeColor) || 'zinc',
@@ -39,6 +44,16 @@ export class ThemeService {
   readonly customColor = signal(localStorage.getItem('theme-custom') || '#0ea5e9');
 
   constructor() {
+    // Follows the operating system while on `system`
+    this._media?.addEventListener('change', (e) => this._systemDark.set(e.matches));
+    effect(() => {
+      const mode = this.mode();
+      localStorage.setItem('theme', mode);
+      this._root.classList.toggle(
+        'dark',
+        mode === 'dark' || (mode === 'system' && this._systemDark()),
+      );
+    });
     effect(() => {
       const color = this.color();
       const custom = this.customColor();
@@ -52,11 +67,8 @@ export class ThemeService {
     });
   }
 
-  /** Switches the palette with the same short cross fade as the mode */
   setColor(color: ThemeColor) {
-    this._root.classList.add('hlm-theme-transition');
     this.color.set(color);
-    setTimeout(() => this._root.classList.remove('hlm-theme-transition'), 300);
   }
 
   /** Uses a custom colour (`#rrggbb`, from the colour picker) */

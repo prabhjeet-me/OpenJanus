@@ -3,7 +3,90 @@
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css';
 
-@import '@hyperultima/ui/styles/theme.css';
+/* Spartan variants (dark, data-open, ...), CDK overlay styles and tw-animate-css */
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+
+/* Spartan neutral theme */
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* Dark mode: toggle the `dark` class on <html> */
+:root.dark {
+  color-scheme: dark;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.985 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
 /* You can add global styles to this file, and also import other style files */
 
 :root {
@@ -80,153 +163,7 @@
   --sidebar-primary-foreground: var(--primary-foreground);
 }
 
-/* ---------- Tenant appearance (Theme > Appearance) ----------
- * AppearanceService sets the variables and the root classes:
- * .has-backdrop shows the photo behind the pages, .glass turns surfaces
- * translucent. Unlayered, so these win over the Spartan utility classes.
- */
-:root {
-  --app-bg-image: none;
-  --app-bg-blur: 2px;
-  --app-bg-dim: 75%;
-  --glass-opacity: 60%;
-  --glass-blur: 16px;
-  --glass-edge: rgb(255 255 255 / 0.4);
-  --glass-shine: rgb(255 255 255 / 0.45);
-}
-:root.dark {
-  --glass-edge: rgb(255 255 255 / 0.12);
-  --glass-shine: rgb(255 255 255 / 0.12);
-}
-
-/* Fixed photo behind the pages, washed with the theme background */
-.app-backdrop {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-:root.has-backdrop .app-backdrop {
-  display: block;
-}
-.app-backdrop::before,
-.app-backdrop::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.app-backdrop::before {
-  background: var(--app-bg-image) center / cover no-repeat;
-  filter: blur(var(--app-bg-blur));
-  /* Hides the soft edges a blur leaves */
-  transform: scale(1.05);
-}
-.app-backdrop::after {
-  background: color-mix(in oklab, var(--background) var(--app-bg-dim), transparent);
-}
-
-/* Glass: each surface keeps its own colour token, made translucent */
-:root.glass
-  :is(
-    [data-slot='card'],
-    [data-slot='table-container'],
-    [data-slot='dialog-content'],
-    [data-slot='sheet-content'],
-    [data-slot='popover-content'],
-    [data-slot='dropdown-menu'],
-    hlm-select-content,
-    .app-topbar
-  ) {
-  background-color: color-mix(in oklab, var(--card) var(--glass-opacity), transparent);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-  border-color: var(--glass-edge);
-}
-/*
- * Glass inside glass (a table or card in a card, dialog, sheet or menu): no
- * second layer. Stacked layers turn opaque, and an inner blur only sees its
- * parent, not the photo; the outer surface carries the glass.
- */
-:root.glass
-  :is(
-    [data-slot='card'],
-    [data-slot='dialog-content'],
-    [data-slot='sheet-content'],
-    [data-slot='popover-content'],
-    [data-slot='dropdown-menu']
-  )
-  :is([data-slot='card'], [data-slot='table-container']) {
-  background-color: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-/* Cards and dialogs: a light catching the top edge */
-:root.glass :is([data-slot='card'], [data-slot='dialog-content']) {
-  box-shadow:
-    inset 0 1px 0 var(--glass-shine),
-    0 8px 32px -12px rgb(0 0 0 / 0.25);
-}
-:root.glass :is([data-slot='sidebar-inner'], [data-slot='sidebar'][data-sidebar='sidebar']) {
-  background-color: color-mix(in oklab, var(--sidebar) var(--glass-opacity), transparent);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-}
-/* Fields: lighter than the surface they sit on */
-:root.glass :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']) {
-  background-color: color-mix(
-    in oklab,
-    var(--background) calc(var(--glass-opacity) * 0.6),
-    transparent
-  );
-  border-color: var(--glass-edge);
-}
-
 /* ---------- Motion (TODO 9) ---------- */
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Page content */
-.animate-page {
-  animation: rise-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-/* Children appear one after another */
-.stagger > * {
-  animation: rise-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.stagger > *:nth-child(2) {
-  animation-delay: 50ms;
-}
-.stagger > *:nth-child(3) {
-  animation-delay: 100ms;
-}
-.stagger > *:nth-child(4) {
-  animation-delay: 150ms;
-}
-.stagger > *:nth-child(5) {
-  animation-delay: 200ms;
-}
-.stagger > *:nth-child(6) {
-  animation-delay: 250ms;
-}
-.stagger > *:nth-child(7) {
-  animation-delay: 300ms;
-}
-.stagger > *:nth-child(n + 8) {
-  animation-delay: 350ms;
-}
-
 /* Interactive cards lift on hover */
 .lift {
   transition:
@@ -245,17 +182,7 @@
   }
 }
 
-/* Column charts grow from the baseline */
-@keyframes grow-up {
-  from {
-    transform: scaleY(0);
-  }
-}
-.column {
-  animation: grow-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-/* Scrollable strips (tab lists) without a scrollbar; the kit uses the class but does not define it */
+/* Scrollable strips (tab lists) without a scrollbar (used by the tabs and sidebar) */
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {

@@ -2,17 +2,18 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { toast } from '@spartan-ng/brain/sonner';
-import { HlmBadgeImports } from '@hyperultima/ui/badge';
-import { HlmButtonImports } from '@hyperultima/ui/button';
-import { HlmCardImports } from '@hyperultima/ui/card';
-import { HlmFieldImports } from '@hyperultima/ui/field';
-import { HlmInputImports } from '@hyperultima/ui/input';
-import { HlmSelectImports } from '@hyperultima/ui/select';
-import { HlmSwitchImports } from '@hyperultima/ui/switch';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { firstValueFrom } from 'rxjs';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { ConfigurationService, Setting, SettingsResponse } from './configuration.service';
-import { HlmSkeletonImports } from '@hyperultima/ui/skeleton';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 interface Field {
   name: string;
@@ -192,12 +193,15 @@ const GROUPS: { title: string; description: string; fields: Field[] }[] = [
     HlmInputImports,
     HlmSelectImports,
     HlmSwitchImports,
+    HlmTabsImports,
   ],
   templateUrl: './configuration.component.html',
 })
 export class ConfigurationComponent implements OnInit {
   private readonly _service = inject(ConfigurationService);
   protected readonly groups = GROUPS;
+  /** The open tab, a group's title; one form spans all tabs, so Save applies every change */
+  protected readonly tab = signal(GROUPS[0].title);
   protected readonly data = signal<SettingsResponse | null>(null);
   protected readonly saving = signal(false);
   protected readonly errors = signal<string[]>([]);

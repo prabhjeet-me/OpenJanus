@@ -14,11 +14,11 @@ import {
   lucideShieldCheck,
   lucideWaypoints,
 } from '@ng-icons/lucide';
-import { HlmBreadcrumbImports } from '@hyperultima/ui/breadcrumb';
-import { HlmButtonImports } from '@hyperultima/ui/button';
-import { HlmSeparatorImports } from '@hyperultima/ui/separator';
-import { HlmSidebarImports, HlmSidebarService } from '@hyperultima/ui/sidebar';
-import { HlmSkeletonImports } from '@hyperultima/ui/skeleton';
+import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
+import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { BreadcrumbService } from '../../common/services/breadcrumb/breadcrumb.service';
 import { ThemeService } from '../../common/services/theme/theme.service';
 import { AccountMenuComponent } from '../account-menu/account-menu.component';

@@ -1,10 +1,10 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { HlmButtonImports } from '@hyperultima/ui/button';
-import { HlmCardImports } from '@hyperultima/ui/card';
-import { HlmFieldImports } from '@hyperultima/ui/field';
-import { HlmInputImports } from '@hyperultima/ui/input';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputImports } from '@spartan-ng/helm/input';
 import { firstValueFrom } from 'rxjs';
 import { AuthConfig, AuthService } from '../../common/services/auth/auth.service';
 

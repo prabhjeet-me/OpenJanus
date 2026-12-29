@@ -5,92 +5,120 @@
   <button hlmBtn (click)="edit()"><ng-icon name="lucidePlus" /> Site</button>
 </app-page-header>
 
-<hlm-data-table class="animate-page" [data]="data()?.sites ?? null" [columns]="columns">
-  <ng-template hlmDataTableCell="site" let-s>
-    <div [class.opacity-60]="!s.enabled">
-      <p class="font-medium">{{ label(s) }}</p>
-      <p class="text-muted-foreground text-xs">
-        {{ typeLabel(s) }}
-        @if (s.aliases?.length) {
-          · +{{ s.aliases?.length }} alias(es)
+@if (!data()?.sites) {
+  <hlm-skeleton class="h-32 w-full" />
+} @else if (!data()?.sites.length) {
+  <div hlmEmpty class="rounded-md border">
+    <div hlmEmptyHeader>
+      <div hlmEmptyMedia variant="icon"><ng-icon name="lucideGlobe" /></div>
+      <div hlmEmptyTitle>No sites yet</div>
+      <div hlmEmptyDescription>
+        Add a reverse proxy, a static site, a redirect or a TCP/UDP stream. Hand-written configs
+        below keep working too.
+      </div>
+    </div>
+    <div hlmEmptyContent>
+      <button hlmBtn (click)="edit()"><ng-icon name="lucidePlus" /> Add a site</button>
+    </div>
+  </div>
+} @else {
+  <div hlmTableContainer class="rounded-md border">
+    <table hlmTable>
+      <thead hlmTHead>
+        <tr hlmTr>
+          <th hlmTh>Site</th>
+          <th hlmTh class="hidden md:table-cell">Target</th>
+          <th hlmTh class="hidden sm:table-cell">Access</th>
+          <th hlmTh>State</th>
+          <th hlmTh>On</th>
+          <th hlmTh class="w-32 text-right whitespace-nowrap">
+            <span class="sr-only">Actions</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody hlmTBody>
+        @for (s of data()?.sites; track s.id) {
+          <tr hlmTr>
+            <td hlmTd>
+              <div [class.opacity-60]="!s.enabled">
+                <p class="font-medium">{{ label(s) }}</p>
+                <p class="text-muted-foreground text-xs">
+                  {{ typeLabel(s) }}
+                  @if (s.aliases?.length) {
+                    · +{{ s.aliases?.length }} alias(es)
+                  }
+                </p>
+              </div>
+            </td>
+            <td hlmTd class="hidden md:table-cell">
+              <p class="max-w-64 truncate font-mono text-xs">{{ target(s) }}</p>
+            </td>
+            <td hlmTd class="hidden sm:table-cell">
+              <span hlmBadge [variant]="s.access === 'public' ? 'secondary' : 'outline'">{{
+                accessLabel(s)
+              }}</span>
+            </td>
+            <td hlmTd>
+              @let st = stateOf(s);
+              <span hlmBadge [variant]="st.variant" [hlmTooltip]="s.error ?? ''">{{
+                st.label
+              }}</span>
+              @if (s.error && s.state !== 'applied') {
+                <p class="text-muted-foreground mt-1 max-w-72 truncate text-xs" [title]="s.error">
+                  {{ s.error }}
+                </p>
+              }
+            </td>
+            <td hlmTd>
+              <hlm-switch
+                [checked]="s.enabled"
+                (checkedChange)="toggle(s, $event)"
+                [aria-label]="'Enable ' + label(s)"
+              />
+            </td>
+            <td hlmTd class="w-32 text-right whitespace-nowrap">
+              <div hlmButtonGroup class="ml-auto">
+                <button
+                  hlmBtn
+                  variant="outline"
+                  size="icon-sm"
+                  [attr.aria-label]="'nginx configuration of ' + label(s)"
+                  hlmTooltip="nginx config"
+                  (click)="showConfig(s)"
+                >
+                  <ng-icon name="lucideFileCode" />
+                </button>
+                <button
+                  hlmBtn
+                  variant="outline"
+                  size="icon-sm"
+                  [attr.aria-label]="'Edit ' + label(s)"
+                  hlmTooltip="Edit"
+                  (click)="edit(s)"
+                >
+                  <ng-icon name="lucidePencil" />
+                </button>
+                <button
+                  hlmBtn
+                  variant="outline"
+                  size="icon-sm"
+                  class="text-destructive"
+                  [attr.aria-label]="'Delete ' + label(s)"
+                  hlmTooltip="Delete"
+                  (click)="remove(s)"
+                >
+                  <ng-icon name="lucideTrash2" />
+                </button>
+              </div>
+            </td>
+          </tr>
         }
-      </p>
-    </div>
-  </ng-template>
-  <ng-template hlmDataTableCell="access" let-s>
-    <span hlmBadge [variant]="s.access === 'public' ? 'secondary' : 'outline'">{{
-      accessLabel(s)
-    }}</span>
-  </ng-template>
-  <ng-template hlmDataTableCell="state" let-s>
-    @let st = stateOf(s);
-    <span hlmBadge [variant]="st.variant" [hlmTooltip]="s.error ?? ''">{{ st.label }}</span>
-    @if (s.error && s.state !== 'applied') {
-      <p class="text-muted-foreground mt-1 max-w-72 truncate text-xs" [title]="s.error">
-        {{ s.error }}
-      </p>
-    }
-  </ng-template>
-  <ng-template hlmDataTableCell="enabled" let-s>
-    <hlm-switch
-      [checked]="s.enabled"
-      (checkedChange)="toggle(s, $event)"
-      [attr.aria-label]="'Enable ' + label(s)"
-    />
-  </ng-template>
-  <ng-template hlmDataTableCell="actions" let-s>
-    <div hlmButtonGroup class="justify-end">
-      <button
-        hlmBtn
-        variant="outline"
-        size="icon-sm"
-        [attr.aria-label]="'nginx configuration of ' + label(s)"
-        hlmTooltip="nginx config"
-        (click)="showConfig(s)"
-      >
-        <ng-icon name="lucideFileCode" />
-      </button>
-      <button
-        hlmBtn
-        variant="outline"
-        size="icon-sm"
-        [attr.aria-label]="'Edit ' + label(s)"
-        hlmTooltip="Edit"
-        (click)="edit(s)"
-      >
-        <ng-icon name="lucidePencil" />
-      </button>
-      <button
-        hlmBtn
-        variant="outline"
-        size="icon-sm"
-        class="text-destructive"
-        [attr.aria-label]="'Delete ' + label(s)"
-        hlmTooltip="Delete"
-        (click)="remove(s)"
-      >
-        <ng-icon name="lucideTrash2" />
-      </button>
-    </div>
-  </ng-template>
-  <ng-template hlmDataTableEmpty>
-    <div hlmEmpty>
-      <div hlmEmptyHeader>
-        <div hlmEmptyMedia variant="icon"><ng-icon name="lucideGlobe" /></div>
-        <div hlmEmptyTitle>No sites yet</div>
-        <div hlmEmptyDescription>
-          Add a reverse proxy, a static site, a redirect or a TCP/UDP stream. Hand-written configs
-          below keep working too.
-        </div>
-      </div>
-      <div hlmEmptyContent>
-        <button hlmBtn (click)="edit()"><ng-icon name="lucidePlus" /> Add a site</button>
-      </div>
-    </div>
-  </ng-template>
-</hlm-data-table>
+      </tbody>
+    </table>
+  </div>
+}
 
-<section class="animate-page mt-8 grid gap-3">
+<section class="mt-8 grid gap-3">
   <div>
     <h3 class="font-semibold">Configuration files</h3>
     <p class="text-muted-foreground text-sm">
@@ -99,19 +127,45 @@
       files on the server, then reload from the dashboard.
     </p>
   </div>
-  <hlm-data-table
-    [data]="data()?.files ?? null"
-    [columns]="fileColumns"
-    [skeletonRows]="3"
-    emptyTitle="No files"
-  >
-    <ng-template hlmDataTableCell="applied" let-f>
-      <span hlmBadge [variant]="f.applied ? 'default' : 'destructive'">{{
-        f.applied ? 'Live' : 'Skipped'
-      }}</span>
-      @if (f.error) {
-        <p class="text-muted-foreground mt-1 font-mono text-xs break-all">{{ f.error }}</p>
-      }
-    </ng-template>
-  </hlm-data-table>
+  @if (!data()?.files) {
+    <hlm-skeleton class="h-24 w-full" />
+  } @else if (!data()?.files.length) {
+    <div hlmEmpty class="rounded-md border">
+      <div hlmEmptyHeader><div hlmEmptyTitle>No files</div></div>
+    </div>
+  } @else {
+    <div hlmTableContainer class="rounded-md border">
+      <table hlmTable>
+        <thead hlmTHead>
+          <tr hlmTr>
+            <th hlmTh>File</th>
+            <th hlmTh>Source</th>
+            <th hlmTh>State</th>
+          </tr>
+        </thead>
+        <tbody hlmTBody>
+          @for (f of data()?.files; track f.file) {
+            <tr hlmTr>
+              <td hlmTd>
+                <span class="font-mono text-xs">{{ f.file }}</span>
+              </td>
+              <td hlmTd>
+                <span class="capitalize">{{ f.source }}</span>
+              </td>
+              <td hlmTd>
+                <span hlmBadge [variant]="f.applied ? 'default' : 'destructive'">{{
+                  f.applied ? 'Live' : 'Skipped'
+                }}</span>
+                @if (f.error) {
+                  <p class="text-muted-foreground mt-1 font-mono text-xs break-all">
+                    {{ f.error }}
+                  </p>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 </section>

@@ -5,11 +5,11 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 import { AuthService } from './common/services/auth/auth.service';
 import { errorInterceptor } from './interceptors/error/error-interceptor';
-import { provideSpartanHlm } from '@hyperultima/ui/utils';
+import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -17,17 +17,7 @@ export const appConfig: ApplicationConfig = {
     // browser's top layer, so toasts (z-index) stay above their blurred backdrop
     provideSpartanHlm(),
     provideBrowserGlobalErrorListeners(),
-    provideRouter(
-      routes,
-      withViewTransitions({
-        // The page transition is drawn above everything, so it would flash
-        // over an open (or closing) overlay such as the phone sidebar
-        onViewTransitionCreated: ({ transition }) => {
-          if (document.querySelector('.cdk-overlay-pane')) transition.skipTransition();
-        },
-      }),
-      withComponentInputBinding(),
-    ),
+    provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withInterceptors([errorInterceptor])),
     // Session cookie -> signed-in user, before the first route guard runs
     provideAppInitializer(() => inject(AuthService).load()),

@@ -3,18 +3,18 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideTrash2, lucideTriangleAlert } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
-import { HlmBadgeImports } from '@hyperultima/ui/badge';
-import { HlmButtonImports } from '@hyperultima/ui/button';
-import { HlmCardImports } from '@hyperultima/ui/card';
-import { HlmFieldImports } from '@hyperultima/ui/field';
-import { HlmInputImports } from '@hyperultima/ui/input';
-import { HlmSelectImports } from '@hyperultima/ui/select';
-import { HlmTextareaImports } from '@hyperultima/ui/textarea';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { firstValueFrom } from 'rxjs';
 import { ConfirmService } from '../../common/services/confirm/confirm.service';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { RawFile, RawKind, RawService } from './raw.service';
-import { HlmSkeletonImports } from '@hyperultima/ui/skeleton';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 /** What a new http file starts with */
 const TEMPLATE = `server {

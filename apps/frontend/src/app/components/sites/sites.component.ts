@@ -1,3 +1,5 @@
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmTableImports } from '@spartan-ng/helm/table';
 import { Component, effect, inject, input, OnInit, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -9,12 +11,12 @@ import {
   lucideTrash2,
 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
-import { HlmBadgeImports } from '@hyperultima/ui/badge';
-import { HlmButtonImports } from '@hyperultima/ui/button';
-import { HlmDialogService } from '@hyperultima/ui/dialog';
-import { HlmEmptyImports } from '@hyperultima/ui/empty';
-import { HlmSwitchImports } from '@hyperultima/ui/switch';
-import { HlmTooltipImports } from '@hyperultima/ui/tooltip';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogService } from '@spartan-ng/helm/dialog';
+import { HlmEmptyImports } from '@spartan-ng/helm/empty';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { firstValueFrom } from 'rxjs';
 import { ConfirmService } from '../../common/services/confirm/confirm.service';
 import { CodeDialogComponent, CodeDialogContext } from '../code-dialog/code-dialog.component';
@@ -22,8 +24,7 @@ import { PageHeaderComponent } from '../page-header/page-header.component';
 import { SiteDialogComponent, SiteDialogContext } from './site-dialog/site-dialog.component';
 import { SitesService } from './sites.service';
 import { SitesResponse, SiteView } from './sites.service.dto';
-import { DataTableColumn, HlmDataTableImports } from '@hyperultima/ui/data-table';
-import { HlmButtonGroupImports } from '@hyperultima/ui/button-group';
+import { HlmButtonGroupImports } from '@spartan-ng/helm/button-group';
 
 /** Badge per live state */
 const STATES: Record<
@@ -42,7 +43,8 @@ const STATES: Record<
   selector: 'app-sites',
   imports: [
     HlmButtonGroupImports,
-    HlmDataTableImports,
+    HlmTableImports,
+    HlmSkeletonImports,
     NgIcon,
     PageHeaderComponent,
     HlmBadgeImports,
@@ -65,27 +67,6 @@ export class SitesComponent implements OnInit {
   /** Query params from the command palette: `new=1` opens the add form, `site=<id>` a site's form */
   readonly new = input<string>();
   readonly site = input<string>();
-  /** Columns of the site table */
-  protected readonly columns: DataTableColumn<SiteView>[] = [
-    { key: 'site', header: 'Site', value: (s) => this.label(s), sortable: true },
-    {
-      key: 'target',
-      header: 'Target',
-      value: (s) => this.target(s),
-      hideBelow: 'md',
-      class: 'max-w-64 truncate font-mono text-xs',
-    },
-    { key: 'access', header: 'Access', hideBelow: 'sm' },
-    { key: 'state', header: 'State', sortable: true },
-    { key: 'enabled', header: 'On' },
-    { key: 'actions', header: '', align: 'end', class: 'w-32 whitespace-nowrap' },
-  ];
-  /** Columns of the configuration files table */
-  protected readonly fileColumns: DataTableColumn<SitesResponse['files'][number]>[] = [
-    { key: 'file', header: 'File', class: 'font-mono text-xs', sortable: true },
-    { key: 'source', header: 'Source', class: 'capitalize', sortable: true },
-    { key: 'applied', header: 'State' },
-  ];
 
   /** Label and badge variant of a site's state */
   protected stateOf(s: SiteView) {
