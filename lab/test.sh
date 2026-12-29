@@ -8,9 +8,36 @@ cd "$(dirname "$0")" || exit 1
 
 HTTP=8880
 HTTPS=8843
-# Where the lab's published ports are: this machine, or the Docker host when
-# run from a dev container (LAB_HOST=$(getent ahostsv4 host.docker.internal | head -1 | cut -d" " -f1))
+# Where the lab's published ports are: this machine, or the Docker host when run
+# from a dev container. LAB_HOST overrides it.
+if [[ -z "${LAB_HOST:-}" && -f /.dockerenv ]]; then
+  LAB_HOST=$(getent ahostsv4 host.docker.internal | awk 'NR == 1 { print $1 }')
+fi
 LAB_HOST="${LAB_HOST:-127.0.0.1}"
+
+# The dev container's Docker proxy drops output that arrives more than 0.5 s after
+# stdin closes: there, `docker exec` and `docker compose exec` get a stdin that
+# stays open until the command ends. Nothing here sends input to them.
+if [[ -f /.dockerenv ]]; then
+  docker() {
+    local -a args=("$@")
+    case "$1 ${2:-}" in
+      exec\ *) args=(exec -i "${@:2}") ;;
+      "compose exec") ;;
+      *)
+        command docker "$@"
+        return
+        ;;
+    esac
+    local fd holder status=0
+    exec {fd}< <(exec sleep 600 2>/dev/null)
+    holder=$!
+    command docker "${args[@]}" <&"$fd" || status=$?
+    kill "$holder" 2>/dev/null
+    exec {fd}<&-
+    return "$status"
+  }
+fi
 ADMIN_USER=lab
 ADMIN_PASSWORD=lab-password-123
 API=https://admin.example.test/api
