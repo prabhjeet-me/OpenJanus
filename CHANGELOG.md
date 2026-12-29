@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.4.0](https://github.com/prabhjeet-me/OpenJanus/compare/v2.3.0...v2.4.0) (2026-12-29)
+
+
+### Features
+
+* **frontend:** stock Spartan UI, tabbed settings and a new dashboard ([3ab6887](https://github.com/prabhjeet-me/OpenJanus/commit/3ab68875272719917549f61584e1503f9a0029bd))
+
+
+### Bug Fixes
+
+* **auth:** accept only session cookies as sessions ([e3cb944](https://github.com/prabhjeet-me/OpenJanus/commit/e3cb9449c68643e784ec5033860bf6d6e0fb66aa))
+* **backend:** sign-in limits, 2-step codes, peers and audit log ([614b892](https://github.com/prabhjeet-me/OpenJanus/commit/614b892143892c10e6b1dcf7511e6e7370c9b5d2))
+* **lab:** run dev mode and end-to-end tests from the devcontainer ([5519253](https://github.com/prabhjeet-me/OpenJanus/commit/5519253d4e743aba392ea3333c730a4a3eeb4e86))
+
+
+### Performance Improvements
+
+* **backend:** share a status read in progress ([ce7c466](https://github.com/prabhjeet-me/OpenJanus/commit/ce7c46648ab69ef98e765c130ffb0972294d1e93))
+* **engine:** compute certificate status in one pass ([a2cb5f6](https://github.com/prabhjeet-me/OpenJanus/commit/a2cb5f6e713bc011410226c86ca95727243a89be))
+
 ## [2.3.0](https://github.com/prabhjeet-me/OpenJanus/compare/v2.2.0...v2.3.0) (2026-12-23)
 
 
