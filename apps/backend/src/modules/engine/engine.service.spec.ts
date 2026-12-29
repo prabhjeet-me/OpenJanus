@@ -66,6 +66,20 @@ describe('EngineService', () => {
     expect(errors).toEqual([]);
   });
 
+  it('shares a status read in progress, until another command ends', async () => {
+    // Each status run answers with its own process id
+    const service = engine(
+      '[ "$2" = status ] && { sleep 0.3; echo "{\\"run\\": $$}"; }; :',
+    );
+    const first = service.status();
+    expect(service.status()).toBe(first);
+    await service.apply();
+    const after = service.status();
+    expect(after).not.toBe(first);
+    expect(await after).not.toEqual(await first);
+    expect(service.status()).not.toBe(after);
+  });
+
   it('ends a command that takes too long', async () => {
     await expect(
       engine('exec sleep 5').exec(['x'], { timeoutMs: 100 }),

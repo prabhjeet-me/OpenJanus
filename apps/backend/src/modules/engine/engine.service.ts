@@ -23,6 +23,8 @@ import type {
 export class EngineService {
   private readonly _logger = new Logger(EngineService.name);
   private readonly _command: string[];
+  /** The status read in progress, shared by callers that ask meanwhile */
+  private _status?: Promise<EngineStatus>;
 
   constructor(config: ConfigService<EnvironmentVariables, true>) {
     this._command = config
@@ -43,6 +45,8 @@ export class EngineService {
         [...prefix, ...args],
         { timeout: options.timeoutMs ?? 120_000, maxBuffer: 16 * 1024 * 1024 },
         (error, stdout, stderr) => {
+          // It may have changed something: a status read begun before is out of date
+          if (args[0] !== 'status') this._status = undefined;
           if (!error) return resolve(stdout);
           const detail =
             this.lastError(stderr) || error.message || 'engine failed';
@@ -68,8 +72,16 @@ export class EngineService {
     }
   }
 
+  /**
+   * What is running and applied. It takes a while with many sites and pages ask
+   * for it more than once at a time (the dashboard does), so those share a run.
+   */
   status() {
-    return this.json<EngineStatus>(['status']);
+    if (this._status) return this._status;
+    const read = this.json<EngineStatus>(['status']).finally(() => {
+      if (this._status === read) this._status = undefined;
+    });
+    return (this._status = read);
   }
 
   /** Peers, DNS, cron, certificate links and nginx: after any change of desired state */
