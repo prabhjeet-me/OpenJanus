@@ -1,4 +1,5 @@
 import { Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
+import { NginxFileDto } from './system.dto.js';
 import { SystemService } from './system.service.js';
 
 /** Versions, updates and the live nginx configuration */
@@ -26,7 +27,7 @@ export class SystemController {
 
   /** One file: builtin/NAME, conf/NAME, stream/NAME, site:ID, raw:conf/NAME, settings, admin-ui, main */
   @Get('nginx/file')
-  file(@Query('origin') origin = '') {
+  file(@Query() { origin }: NginxFileDto) {
     return this._system.nginxFile(origin);
   }
 }

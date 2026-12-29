@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { HlmDialogService } from '@hyperultima/ui/dialog';
+import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { firstValueFrom } from 'rxjs';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
 

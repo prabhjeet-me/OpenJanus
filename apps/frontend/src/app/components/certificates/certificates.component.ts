@@ -1,5 +1,7 @@
-import { formatDate } from '@angular/common';
-import { Component, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { DatePipe } from '@angular/common';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -11,23 +13,22 @@ import {
   lucideTrash2,
 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
-import { HlmBadgeImports } from '@hyperultima/ui/badge';
-import { HlmButtonImports } from '@hyperultima/ui/button';
-import { HlmCardImports } from '@hyperultima/ui/card';
-import { HlmDialogService } from '@hyperultima/ui/dialog';
-import { HlmDropdownMenuImports } from '@hyperultima/ui/dropdown-menu';
-import { HlmEmptyImports } from '@hyperultima/ui/empty';
-import { HlmFieldImports } from '@hyperultima/ui/field';
-import { HlmInputImports } from '@hyperultima/ui/input';
-import { HlmTooltipImports } from '@hyperultima/ui/tooltip';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmDialogService } from '@spartan-ng/helm/dialog';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmEmptyImports } from '@spartan-ng/helm/empty';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { firstValueFrom } from 'rxjs';
 import { DomainCertificate } from '../../common/dtos/status.dto';
 import { ConfirmService } from '../../common/services/confirm/confirm.service';
 import { CodeDialogComponent, CodeDialogContext } from '../code-dialog/code-dialog.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { CertificatesResponse, CertificatesService } from './certificates.service';
-import { DataTableColumn, HlmDataTableImports } from '@hyperultima/ui/data-table';
-import { HlmButtonGroupImports } from '@hyperultima/ui/button-group';
+import { HlmButtonGroupImports } from '@spartan-ng/helm/button-group';
 
 const STATUS: Record<
   DomainCertificate['status'],
@@ -54,7 +55,9 @@ const DOMAIN_RE = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$
   selector: 'app-certificates',
   imports: [
     HlmButtonGroupImports,
-    HlmDataTableImports,
+    HlmTableImports,
+    DatePipe,
+    HlmSkeletonImports,
     ReactiveFormsModule,
     NgIcon,
     PageHeaderComponent,
@@ -84,45 +87,11 @@ export class CertificatesComponent implements OnInit {
   private readonly _dialog = inject(HlmDialogService);
   private readonly _confirm = inject(ConfirmService);
   protected readonly data = signal<CertificatesResponse | null>(null);
-  /** Columns of the domain table */
-  protected readonly columns: DataTableColumn<DomainCertificate>[] = [
-    { key: 'domain', header: 'Domain', sortable: true },
-    {
-      key: 'source',
-      header: 'From',
-      value: (c) => SOURCES[c.source],
-      hideBelow: 'sm',
-      sortable: true,
-    },
-    { key: 'status', header: 'Status', sortable: true },
-    {
-      key: 'expires',
-      header: 'Expires',
-      value: (c) => (c.not_after ? formatDate(c.not_after, 'mediumDate', this._locale) : null),
-      hideBelow: 'md',
-    },
-    { key: 'actions', header: '', align: 'end', class: 'w-40 whitespace-nowrap' },
-  ];
-  /** Columns of the table of every certificate on the server */
-  protected readonly certColumns: DataTableColumn<CertificatesResponse['certificates'][number]>[] =
-    [
-      { key: 'name', header: 'Name', class: 'font-medium', sortable: true },
-      {
-        key: 'domains',
-        header: 'Domains',
-        value: (c) => c.domains.join(', '),
-        hideBelow: 'sm',
-        class: 'max-w-80 truncate text-xs',
-      },
-      {
-        key: 'not_after',
-        header: 'Expires',
-        value: (c) => formatDate(c.not_after, 'mediumDate', this._locale),
-        hideBelow: 'md',
-      },
-      { key: 'actions', header: '', align: 'end', class: 'w-16' },
-    ];
-  private readonly _locale = inject(LOCALE_ID);
+
+  /** Where a domain comes from, as shown */
+  protected sourceOf(c: DomainCertificate) {
+    return SOURCES[c.source];
+  }
 
   /** Label and badge variant of a domain's certificate status */
   protected statusOf(c: DomainCertificate) {

@@ -92,12 +92,20 @@ export class AccountController {
     await this._audit.log('account.password_changed', account.username);
   }
 
-  /** Starts 2-step setup: a new secret and its QR code (confirmed by /2fa/enable) */
+  /**
+   * Starts 2-step setup: a new secret and its QR code (confirmed by /2fa/enable).
+   * Refused while 2-step sign-in is on: replacing the authenticator needs the
+   * password (turn it off first).
+   */
   @Post('2fa/setup')
   async setup2fa() {
     const account = await this.account();
     const secret = newTotpSecret();
     await this._users.modify(account.id, (a) => {
+      if (a.totp_secret)
+        throw new ConflictException(
+          '2-step sign-in is already on: turn it off first',
+        );
       a.totp_pending = secret;
     });
     const url = totpUrl(secret, account.username);
@@ -108,12 +116,12 @@ export class AccountController {
   @HttpCode(204)
   async enable2fa(@Body() dto: TotpCodeDto) {
     const account = await this.account();
-    if (!account.totp_pending || !verifyTotp(account.totp_pending, dto.code)) {
-      throw new ForbiddenException(
-        'Code does not match. Check the time on your phone and try again.',
-      );
-    }
     await this._users.modify(account.id, (a) => {
+      // Inside the write: another setup may have replaced the secret meanwhile
+      if (!a.totp_pending || !verifyTotp(a.totp_pending, dto.code))
+        throw new ForbiddenException(
+          'Code does not match. Check the time on your phone and try again.',
+        );
       a.totp_secret = a.totp_pending;
       a.totp_pending = null;
     });

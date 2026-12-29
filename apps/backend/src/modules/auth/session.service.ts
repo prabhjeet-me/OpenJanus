@@ -42,17 +42,20 @@ export class SessionService implements OnModuleInit {
     this._key = Buffer.from(secret.key, 'base64url');
   }
 
-  /** "<payload>.<signature>" for any JSON value */
-  sign(value: unknown): string {
+  /**
+   * "<payload>.<signature>" for any JSON value. The signature covers the
+   * purpose (cookie name), so a value signed for one cookie is worth nothing in another.
+   */
+  sign(purpose: string, value: unknown): string {
     const body = Buffer.from(JSON.stringify(value)).toString('base64url');
-    return `${body}.${this.mac(body)}`;
+    return `${body}.${this.mac(purpose, body)}`;
   }
 
-  /** The value if the signature matches, else null */
-  verify<T>(token: string | undefined): T | null {
-    if (!token) return null;
+  /** The value if it was signed for `purpose`, else null (cookies can be objects: "j:{...}") */
+  verify<T>(purpose: string, token: unknown): T | null {
+    if (typeof token !== 'string') return null;
     const [body, mac] = token.split('.');
-    if (!body || !mac || !safeEqual(mac, this.mac(body))) return null;
+    if (!body || !mac || !safeEqual(mac, this.mac(purpose, body))) return null;
     try {
       return JSON.parse(Buffer.from(body, 'base64url').toString()) as T;
     } catch {
@@ -86,7 +89,7 @@ export class SessionService implements OnModuleInit {
     };
     res.cookie(
       SESSION_COOKIE,
-      this.sign(payload),
+      this.sign(SESSION_COOKIE, payload),
       this.cookieOptions(hours * 3600_000),
     );
   }
@@ -97,17 +100,23 @@ export class SessionService implements OnModuleInit {
 
   /** The signed-in user, or null (expired, tampered, account gone, password changed) */
   async read(req: Request): Promise<SessionUser | null> {
-    const payload = this.verify<SessionPayload>(req.cookies?.[SESSION_COOKIE]);
-    if (!payload || payload.exp < Date.now() / 1000) return null;
+    const payload = this.verify<SessionPayload>(
+      SESSION_COOKIE,
+      req.cookies?.[SESSION_COOKIE],
+    );
+    if (!payload || !(payload.exp > Date.now() / 1000)) return null;
     if (payload.kind === 'local') {
       const account = await this._users.byId(payload.id);
       if (!account || account.session_version !== payload.ver) return null;
       return { id: account.id, name: account.username, kind: 'local' };
     }
-    return { id: payload.id, name: payload.name, kind: payload.kind };
+    if (payload.kind !== 'oidc') return null;
+    return { id: payload.id, name: payload.name, kind: 'oidc' };
   }
 
-  private mac(body: string) {
-    return createHmac('sha256', this._key).update(body).digest('base64url');
+  private mac(purpose: string, body: string) {
+    return createHmac('sha256', this._key)
+      .update(`${purpose}.${body}`)
+      .digest('base64url');
   }
 }

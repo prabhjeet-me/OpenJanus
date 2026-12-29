@@ -14,9 +14,9 @@ import {
   lucideSlidersHorizontal,
   lucideWaypoints,
 } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@hyperultima/ui/button';
-import { HlmCommandImports } from '@hyperultima/ui/command';
-import { HlmKbdImports } from '@hyperultima/ui/kbd';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCommandImports } from '@spartan-ng/helm/command';
+import { HlmKbdImports } from '@spartan-ng/helm/kbd';
 import { MANAGE_NAV, SYSTEM_NAV } from '../shell/nav';
 import { SitesService } from '../sites/sites.service';
 import { SiteView } from '../sites/sites.service.dto';

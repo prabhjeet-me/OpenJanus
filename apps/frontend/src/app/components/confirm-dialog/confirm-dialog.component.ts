@@ -2,8 +2,8 @@ import { Component, inject } from '@angular/core';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTriangleAlert } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@hyperultima/ui/button';
-import { HlmDialogImports } from '@hyperultima/ui/dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import type { ConfirmOptions } from '../../common/services/confirm/confirm.service';
 
 @Component({

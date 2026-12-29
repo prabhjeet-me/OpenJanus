@@ -59,11 +59,11 @@ export class SettingsService {
       .filter((s) => (next[s.name] ?? s.default) !== s.value)
       .map((s) => s.name);
     await this._state.write(this.file, next);
+    await this._audit.log('settings.updated', null, { changed });
     await this._engine.apply();
     // A new email / CA / key type: request what is still missing
     if (changed.some((n) => n.startsWith('CB_')))
       await this._engine.ensureCertificates();
-    await this._audit.log('settings.updated', null, { changed });
     return this._engine.settings();
   }
 }

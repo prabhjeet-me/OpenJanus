@@ -12,6 +12,8 @@ export class QrService {
         { timeout: 5000 },
         (err, stdout) => resolve(err ? null : stdout),
       );
+      // It may exit without reading: the callback above reports that
+      child.stdin?.on('error', () => {});
       child.stdin?.end(text);
     });
   }

@@ -8,6 +8,7 @@ import { EngineService } from '../engine/engine.service.js';
 const TAGS_URL =
   'https://hub.docker.com/v2/repositories/prabhjeetme/openjanus/tags?page_size=100';
 const CHECK_EVERY_MS = 6 * 3600_000;
+const RETRY_AFTER_MS = 10 * 60_000; // after a failed check
 
 export interface UpdateInfo {
   enabled: boolean;
@@ -56,7 +57,7 @@ export class SystemService {
     return { origin, content: await this._engine.nginxFile(origin) };
   }
 
-  /** Compares the running version with the newest x.y.z tag on Docker Hub (cached 6 h) */
+  /** Compares the running version with the newest x.y.z tag on Docker Hub (cached 6 h, a failure 10 min) */
   private async update(current: string): Promise<UpdateInfo> {
     const enabled = this._config.get('ADMIN_UPDATE_CHECK', { infer: true });
     if (!enabled)
@@ -68,7 +69,8 @@ export class SystemService {
         checked_at: null,
         error: null,
       };
-    if (!this._cache || Date.now() - this._cache.at > CHECK_EVERY_MS) {
+    const keep = this._cache?.error ? RETRY_AFTER_MS : CHECK_EVERY_MS;
+    if (!this._cache || Date.now() - this._cache.at > keep) {
       try {
         const res = await fetch(TAGS_URL, {
           signal: AbortSignal.timeout(5000),

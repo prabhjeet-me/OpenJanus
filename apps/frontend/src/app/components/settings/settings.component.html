@@ -1,8 +1,18 @@
 <app-page-header title="Settings" description="Your sign-in and the admins of this server." />
 
-<div class="stagger grid gap-6 lg:grid-cols-2">
+<hlm-tabs [tab]="tab()" (tabActivated)="tab.set($event)">
+  <hlm-tabs-list class="no-scrollbar max-w-full justify-start overflow-x-auto overflow-y-hidden">
+    @if (local()) {
+      <button hlmTabsTrigger="password" class="flex-none px-3">Password</button>
+      <button hlmTabsTrigger="2fa" class="flex-none px-3">2-step sign-in</button>
+    } @else {
+      <button hlmTabsTrigger="account" class="flex-none px-3">Account</button>
+    }
+    <button hlmTabsTrigger="admins" class="flex-none px-3">Admins</button>
+  </hlm-tabs-list>
+
   @if (local()) {
-    <section hlmCard>
+    <section hlmCard hlmTabsContent="password" class="max-w-2xl">
       <div hlmCardHeader>
         <h3 hlmCardTitle>Password</h3>
         <p hlmCardDescription>At least 12 characters. Every session of this account ends.</p>
@@ -38,7 +48,7 @@
       </form>
     </section>
 
-    <section hlmCard>
+    <section hlmCard hlmTabsContent="2fa" class="max-w-2xl">
       <div hlmCardHeader>
         <h3 hlmCardTitle class="flex items-center gap-2">
           2-step sign-in
@@ -103,7 +113,7 @@
       </div>
     </section>
   } @else {
-    <section hlmCard class="lg:col-span-2">
+    <section hlmCard hlmTabsContent="account" class="max-w-2xl">
       <div hlmCardHeader>
         <h3 hlmCardTitle>Signed in with single sign-on</h3>
         <p hlmCardDescription>
@@ -113,7 +123,7 @@
     </section>
   }
 
-  <section hlmCard class="overflow-hidden lg:col-span-2">
+  <section hlmCard hlmTabsContent="admins" class="overflow-hidden">
     <div hlmCardHeader>
       <h3 hlmCardTitle>Admins</h3>
       <p hlmCardDescription>
@@ -122,41 +132,58 @@
       </p>
     </div>
     <div hlmCardContent>
-      <hlm-data-table
-        [data]="admins()"
-        [columns]="adminColumns"
-        [skeletonRows]="2"
-        emptyTitle="No local admins"
-      >
-        <ng-template hlmDataTableCell="username" let-a>
-          <span class="font-medium">{{ a.username }}</span>
-          @if (a.id === auth.me()?.id) {
-            <span class="text-muted-foreground"> (you)</span>
-          }
-        </ng-template>
-        <ng-template hlmDataTableCell="totp" let-a>
-          <span hlmBadge [variant]="a.totp_enabled ? 'default' : 'secondary'">{{
-            a.totp_enabled ? 'On' : 'Off'
-          }}</span>
-        </ng-template>
-        <ng-template hlmDataTableCell="last_login_at" let-a>{{
-          a.last_login_at | ago
-        }}</ng-template>
-        <ng-template hlmDataTableCell="actions" let-a>
-          @if (a.id !== auth.me()?.id) {
-            <button
-              hlmBtn
-              variant="ghost"
-              size="icon-sm"
-              class="text-destructive"
-              [attr.aria-label]="'Remove ' + a.username"
-              (click)="removeAdmin(a)"
-            >
-              <ng-icon name="lucideTrash2" />
-            </button>
-          }
-        </ng-template>
-      </hlm-data-table>
+      <div hlmTableContainer class="rounded-md border">
+        <table hlmTable>
+          <thead hlmTHead>
+            <tr hlmTr>
+              <th hlmTh>Username</th>
+              <th hlmTh>2-step</th>
+              <th hlmTh class="hidden sm:table-cell">Last sign-in</th>
+              <th hlmTh class="hidden md:table-cell">Added</th>
+              <th hlmTh class="w-16 text-right whitespace-nowrap">
+                <span class="sr-only">Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody hlmTBody>
+            @for (a of admins(); track a.id) {
+              <tr hlmTr>
+                <td hlmTd>
+                  <span class="font-medium">{{ a.username }}</span>
+                  @if (a.id === auth.me()?.id) {
+                    <span class="text-muted-foreground"> (you)</span>
+                  }
+                </td>
+                <td hlmTd>
+                  <span hlmBadge [variant]="a.totp_enabled ? 'default' : 'secondary'">{{
+                    a.totp_enabled ? 'On' : 'Off'
+                  }}</span>
+                </td>
+                <td hlmTd class="hidden sm:table-cell">
+                  {{ a.last_login_at | ago }}
+                </td>
+                <td hlmTd class="hidden md:table-cell">
+                  {{ a.created_at | date: 'mediumDate' }}
+                </td>
+                <td hlmTd class="w-16 text-right whitespace-nowrap">
+                  @if (a.id !== auth.me()?.id) {
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="icon-sm"
+                      class="text-destructive"
+                      [attr.aria-label]="'Remove ' + a.username"
+                      (click)="removeAdmin(a)"
+                    >
+                      <ng-icon name="lucideTrash2" />
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
     <form
       hlmCardContent
@@ -183,4 +210,4 @@
       <button hlmBtn type="submit"><ng-icon name="lucideUserPlus" /> Add admin</button>
     </form>
   </section>
-</div>
+</hlm-tabs>

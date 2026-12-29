@@ -4,6 +4,7 @@ container/html
 /logs/
 output/
 dist/
+coverage/
 .angular/
 *.tsbuildinfo
 

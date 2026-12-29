@@ -75,9 +75,6 @@ export class SitesService {
   }
 
   async update(id: string, dto: SiteDto) {
-    const current = (await this.all()).find((s) => s.id === id);
-    if (!current) throw new NotFoundException('Site not found');
-    const fields = await this.normalize(dto, current);
     const site = await this._state.update<Site[], Site>(
       this.file,
       [],
@@ -85,7 +82,8 @@ export class SitesService {
         const existing = sites.find((s) => s.id === id);
         if (!existing) throw new NotFoundException('Site not found');
         const updated: Site = {
-          ...fields,
+          // Here, not before: kept passwords must be the latest ones
+          ...(await this.normalize(dto, existing)),
           id,
           created_at: existing.created_at,
           updated_at: new Date().toISOString(),

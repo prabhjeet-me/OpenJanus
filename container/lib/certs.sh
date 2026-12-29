@@ -11,18 +11,23 @@
 CERT_RETRY_SECONDS=3600 # after a failure, wait before asking the CA again (rate limits)
 
 # One line per live certificate: "<lineage> <not_after_epoch> <not_after_iso> <dns,names>"
+# One openssl call per certificate and one jq for all: status runs this on
+# every dashboard load.
 certs_scan() {
-  local dir cert end iso epoch names
+  local dir out end names
   for dir in /etc/letsencrypt/live/*/; do
-    cert="$dir/cert.pem"
-    [[ -r "$cert" ]] || continue
-    iso=$(openssl x509 -in "$cert" -noout -enddate -dateopt iso_8601 2>/dev/null | cut -d= -f2) || continue
-    end="${iso%Z}"
-    epoch=$(date -u -d "$end" +%s 2>/dev/null || echo 0)
-    names=$(openssl x509 -in "$cert" -noout -ext subjectAltName 2>/dev/null |
-      grep -o 'DNS:[^, ]*' | cut -d: -f2 | tr '[:upper:]' '[:lower:]' | paste -sd, -)
-    printf '%s %s %s %s\n' "$(basename "$dir")" "$epoch" "${end/ /T}Z" "$names"
-  done
+    dir="${dir%/}"
+    [[ -r "$dir/cert.pem" ]] || continue
+    out=$(openssl x509 -in "$dir/cert.pem" -noout -enddate -ext subjectAltName -dateopt iso_8601 2>/dev/null) || continue
+    [[ "$out" =~ notAfter=([0-9-]+)\ ([0-9:]+) ]] || continue
+    end="${BASH_REMATCH[1]}T${BASH_REMATCH[2]}Z"
+    names=""
+    while [[ "$out" =~ DNS:([^,[:space:]]+) ]]; do
+      names+="${names:+,}${BASH_REMATCH[1],,}"
+      out="${out#*"${BASH_REMATCH[0]}"}"
+    done
+    printf '%s %s %s\n' "${dir##*/}" "$end" "$names"
+  done | jq -rR 'split(" ") | "\(.[0]) \(.[1] | fromdateiso8601) \(.[1]) \(.[2])"'
 }
 
 # certs_find <domain> [scan output] -> "<lineage> <epoch> <iso>" of the best
@@ -130,8 +135,8 @@ certs_ensure() {
   [[ "${1:-}" == "--force" ]] && force="${2:-}"
 
   local -a wanted=()
-  local domain source
-  while read -r domain source; do
+  local domain
+  while read -r domain _; do
     [[ -n "$domain" ]] && wanted+=("$domain")
   done < <(desired_domains)
   ((${#wanted[@]})) || { certs_link; return 0; }
@@ -194,39 +199,37 @@ certs_renew() {
   certs_ensure
 }
 
-# JSON for `openjanus status`: desired domains and every certificate present
+# JSON for `openjanus status`: desired domains and every certificate present.
+# All domains in one jq run (a process per domain made status take seconds).
 certs_status_json() {
-  local scan now domain source found lineage expiry iso status err
-  scan=$(certs_scan)
-  now=$(date -u +%s)
-  {
-    while read -r domain source; do
-      [[ -n "$domain" ]] || continue
-      found=$(certs_find "$domain" "$scan")
-      read -r lineage expiry iso <<<"${found:-"" 0 ""}"
-      err=null
-      [[ -s "$OJ_STATUS/certs/$domain.json" ]] && err=$(cat "$OJ_STATUS/certs/$domain.json")
-      if [[ -z "$found" ]]; then
-        status=$([[ "$err" != null ]] && echo failed || echo pending)
-      elif ((expiry <= now)); then
-        status=expired
-      elif ((expiry - now < 14 * 86400)); then
-        status=expiring
-      else
-        status=valid
-      fi
-      jq -n --arg d "$domain" --arg s "$source" --arg st "$status" --arg l "$lineage" --arg iso "$iso" \
-        --argjson exp "${expiry:-0}" --argjson now "$now" --argjson err "$err" \
-        '{domain: $d, source: $s, status: $st, certificate: (if $l == "" then null else $l end),
-          not_after: (if $iso == "" then null else $iso end),
-          days_left: (if $exp == 0 then null else (($exp - $now) / 86400 | floor) end),
-          last_error: $err}'
-    done < <(desired_domains)
-  } | jq -s --arg scan "$scan" '{
-      domains: .,
-      certificates: ($scan | split("\n") | map(select(length > 0) | split(" ")
-        | {name: .[0], not_after: .[2], domains: (.[3] | split(","))}))
-    }'
+  local -a failures=("$OJ_STATUS"/certs/*.json)
+  [[ -e "${failures[0]}" ]] || failures=()
+  jq -n --rawfile scan <(certs_scan) --rawfile wanted <(desired_domains) \
+    --slurpfile failures <(jq -n '[inputs | {(input_filename | split("/") | last | rtrimstr(".json")): .}] | add // {}' \
+      /dev/null "${failures[@]}") '
+    def lines: split("\n")[] | select(length > 0) | split(" ");
+    [$scan | lines | {name: .[0], epoch: (.[1] | tonumber), not_after: .[2], domains: (.[3] // "" | split(","))}] as $certs
+    # The certificate for each name, as certs_find picks it: its own lineage, then the latest expiry
+    | (reduce $certs[] as $c ({};
+        reduce $c.domains[] as $d (.;
+          [($c.name == $d), $c.epoch] as $score
+          | if .[$d] == null or $score > .[$d].score then .[$d] = ($c + {score: $score}) else . end))) as $best
+    | (now | floor) as $now
+    | {
+        domains: [$wanted | lines | . as [$d, $source] | $best[$d] as $c | $failures[0][$d] as $err | {
+          domain: $d,
+          source: $source,
+          status: (if $c == null then (if $err == null then "pending" else "failed" end)
+            elif $c.epoch <= $now then "expired"
+            elif $c.epoch - $now < 14 * 86400 then "expiring"
+            else "valid" end),
+          certificate: $c.name,
+          not_after: $c.not_after,
+          days_left: (if $c == null then null else (($c.epoch - $now) / 86400 | floor) end),
+          last_error: $err
+        }],
+        certificates: [$certs[] | {name, not_after, domains}]
+      }'
 }
 
 # Lineage names: a domain, maybe with certbot's -0001 suffix

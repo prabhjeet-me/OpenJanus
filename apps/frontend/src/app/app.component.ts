@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { inject } from '@angular/core';
-import { HlmToasterImports } from '@hyperultima/ui/sonner';
+import { HlmToasterImports } from '@spartan-ng/helm/sonner';
 import { filter, map } from 'rxjs';
 import { ShellComponent } from './components/shell/shell.component';
 
